@@ -77,7 +77,7 @@ weekly health lines.
 
 | Cadence | What it does |
 |---|---|
-| Monthly review | Scorecard, voice of the customer, top recommendations, policy recommendations with pilots, prevent / automate / keep human per contact reason, asks for each owning team, quality, knowledge health, revenue, goodwill, readiness for upcoming changes, risks, and last month's decisions |
+| Weekly review (same run as the CX Review Loop) | Scorecard against the 4-week average, a table of handover themes, and each finding once under its owning team, safety first; quality and revenue monthly |
 | Quarterly review | Targets, capacity and staffing, segments compared, cost and value of support, and a one-page executive summary |
 
 It recommends and never changes the agent or any setting. Every number carries its period and
