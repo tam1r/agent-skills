@@ -1,6 +1,6 @@
 ---
 name: cx-director-review
-description: Prepare the CX director's decision brief for a business that runs an Agent Studio support agent - a monthly review and a quarterly review that turn support conversations into company-wide recommendations on policy, product, website, operations, marketing, revenue and how support itself runs. Recommends only; never changes the agent or any setting. Use for a scheduled monthly or quarterly CX review, when leadership asks why customers contact support or what support costs and earns, or when someone replies to one of these reviews.
+description: Prepare the CX director's decision brief for a business that runs an Agent Studio support agent - a weekly review (run together with cx-review-loop) and a quarterly review that turn support conversations into company-wide recommendations on policy, product, website, operations, marketing, revenue and how support itself runs. Recommends only; never changes the agent or any setting. Use for a scheduled weekly or quarterly CX review, when leadership asks why customers contact support or what support costs and earns, or when someone replies to one of these reviews.
 ---
 
 # CX director review
@@ -16,7 +16,7 @@ Three skills work in layers:
 |---|---|---|
 | `adelante-agent-studio-analyst` | One conversation or one fix | The agent, when asked |
 | `cx-review-loop` | The bot's handovers, weekly | The agent's knowledge and wording, after approval |
-| `cx-director-review` | Every contact and the business behind it | Nothing. It recommends |
+| `cx-director-review` | Every contact and the business behind it, weekly, in the same run as the loop | Nothing. It recommends |
 
 Use the analyst skill for every tool call and safety rule. Bot-level fixes belong to
 `cx-review-loop`; hand them over in one line and do not repeat its work.
@@ -56,14 +56,19 @@ problem.
 - **Safety does not wait for the report.** If a run finds a contact about injury, an
   allergic reaction or a product hazard that no person has handled, alert the team chat
   the same day.
-- **Reading budget.** Read at most about 150 conversations per monthly run, in this
-  order: negative sentiment, then handovers, then the quality sample, then the rest of the
-  large themes. Say how many you read.
+- **Count from themes, read to confirm.** Find and count themes from the handover
+  themes and other metadata, never from the conversations you happen to read. Open
+  full conversations only to confirm a finding, find its cause and quote it: at most
+  about 40 per weekly run, in this order: possible safety cases (injury, allergic reaction, a product hazard), the largest and
+  fastest-growing themes (a few each), conversations the bot solved on its own (for
+  demand that never reaches a handover), then the quality sample. Say how many you
+  read.
 - **A rejected recommendation returns only when its numbers clearly change.**
 
 ## Definitions
 
-Use these definitions every time, so months compare.
+Use these definitions every time, so weeks compare. Every number in the review is
+shown next to its average over the 4 weeks before.
 
 | Metric | Definition |
 |---|---|
@@ -87,12 +92,14 @@ Use these definitions every time, so months compare.
 Read these from Agent Studio:
 
 - `getConversationAnalytics`: volume, automation, one-touch, channels, classifications,
-  handover reasons, human touches, sentiment, CSAT with up to 100 recent comments, and the
-  trend. Ask with `granularity=month` for the monthly trend, and read `previous` for the
-  same numbers over the equally long window before, instead of a second call.
-- `listConversationAnalyticsDrilldown`: up to 200 conversations behind one number. Use
-  `kind=sentiment&value=negative` as the main way into frustration, and `one_touch`,
-  `handed_over`, `classification` or `month` for the rest.
+  handover reasons, `handoverThemes` (handovers per theme), human touches, sentiment,
+  CSAT with up to 100 recent comments, and the trend. Ask over the last 5 weeks with
+  `granularity=week`, so the week and its 4-week average come from one call.
+- `listConversationAnalyticsDrilldown`: up to 200 conversations behind one number.
+  `kind=handover_theme` with the theme as `value` is the main way into a theme. Use
+  `sentiment`, `one_touch`, `handed_over`, `classification` or `week` for the rest.
+  Sentiment, classifications and CSAT are empty for some agents; then say so and work
+  from themes.
 - `getAgentStats`: tool calls and failures for the period.
 - Analytics also returns `repeatContactRate`, `firstHumanReply`, and contacts by weekday
   and hour (`byHour`, with a `timezone` parameter) for capacity.
@@ -109,7 +116,8 @@ Read these from Agent Studio:
 - `getAgentPrompt`, `listSnippets`, `getAgentRoutingIndex`, `getTool`: the written policy
   and knowledge the agent applies.
 - `listFeedbackIssues`, and the `cx-review-loop` log: what the weekly loop found, fixed
-  and asked.
+  and asked. When there is no loop log (a local run, or the loop has not run yet),
+  say so and use `listFeedbackIssues` alone.
 
 Read the business inputs from the agent note "CX director inputs" (`listAgentNotes`,
 `getAgentNote`):
@@ -117,29 +125,37 @@ Read the business inputs from the agent note "CX director inputs" (`listAgentNot
 - Cost per human contact, or the country hourly rate and minutes per contact.
 - Order volume per month, only when `getStoreMetrics` returns no order count.
 - Opening hours and team size.
-- Targets for the quarter. Without stated targets, the target is to beat the average of
-  the previous three months.
+- Targets for the quarter. Without stated targets, the target is to beat the 4-week
+  average.
 - Known upcoming sales, launches and policy changes.
 
 Where a public
 review source is readable (Trustpilot, Google, app store or marketplace reviews), read its
-themes for the month as a second voice next to support conversations. When an input is missing,
+themes for the week as a second voice next to support conversations. When an input is missing,
 ask for it once in the summary message and record the answer in the note.
 
 ## Before each run
 
 1. Read the decision log (see "Decision log") and the `cx-review-loop` log, including its
    weekly health lines for the period.
-2. Use the stable list of contact reasons from the decision log. On the first run, build
-   it from the analytics classifications and a read of 30 to 50 conversations, keep it
-   to about 12 reasons, and record it. Change it only with a recorded reason, so trends
-   stay comparable.
+2. Handover themes are the contact reasons for handed-over conversations. The bot
+   assigns them, and the platform moves counts when it broadens or merges a theme, so
+   compare weeks under the current theme names. A theme can be broader than the
+   finding: when it hides a specific product or model (a "breakage" theme that is
+   mostly one bracelet), name it from the conversations you read. Themes started on
+   each agent with an empty list: until an agent has 4 weeks of themes, mark its
+   averages partial, and for a week with no themes group the handover reasons
+   (`listHandovers`) instead and label the counts as estimates. For conversations the
+   bot solved, use classifications where present.
 
-## Monthly review
+## Weekly review
+
+Runs in the same scheduled run as `cx-review-loop`, after it, over the same review
+week (the 7 complete days that end 3 calendar days before the run).
 
 ### Method
 
-1. **Measure** the scorecard for the month and the three before.
+1. **Measure** the scorecard for the week and the 4-week average before it.
 2. **Tag every theme by cause**, not by how the bot handled it:
    - **Demand**: the customer wants something (product, restock, service).
    - **Friction**: they could not do it themselves (portal, checkout, account).
@@ -149,22 +165,24 @@ ask for it once in the summary message and record the answer in the note.
 3. **Name the owning team** for each theme: product, website, operations, marketing,
    finance, support, or an outside partner (carrier, payment provider, supplier,
    marketplace, outsourced support team).
-4. **Read the conversations** behind each large theme, both sides, within the reading
-   budget. Start from the negative-sentiment drilldown. Note what customers said and what
-   the human team actually did. State the count read.
+4. **Confirm each large theme by reading** a few of its conversations, both sides,
+   within the reading budget (`getConversation` with `includeKbChunks: false`,
+   `getOperatorThread` with `since` set to the handover time). Note what customers
+   said and what the human team actually did. State the count read.
 5. **Compare practice with policy.** Where the team grants exceptions, where the site,
    help center, checkout and agent disagree, and where customers keep misreading a rule.
-6. **Size each theme**: contacts per month and trend, cost, revenue at risk or available,
-   effect on satisfaction.
-7. **Decide prevent, automate or keep human** for each contact reason (see section 6).
+6. **Size each theme**: contacts this week against the 4-week average, cost, revenue
+   at risk or available, effect on satisfaction.
+7. **Decide prevent, automate or keep human** for each finding (see section 4 of the
+   document).
 8. **Write the recommendations** in the shape below.
-9. **Follow up** last month's decisions against the numbers.
+9. **Follow up** earlier decisions against the numbers.
 
 ### How every recommendation is written
 
 - **Finding**: what happens, with volume, trend and two or three session IDs.
 - **Evidence**: a short customer quote and what the team did.
-- **Cost of doing nothing**: contacts per month, money, customer effect.
+- **Cost of doing nothing**: contacts per week and per month, money, customer effect.
 - **Options**: usually two or three, with their trade-offs.
 - **Recommendation**: one option, the owning team, a suggested date, rough effort.
 - **How it will be measured**: the number that should move and when to review it.
@@ -172,104 +190,69 @@ ask for it once in the summary message and record the answer in the note.
 
 ### The document
 
-The first page holds sections 1, 2, 4 and the decisions needed from 5 and 7, so a reader
-who stops there has what they must decide. Everything else follows as an appendix. A
-section with nothing material this month gets one line saying so, not filler.
+Every finding appears once, under the team that owns it. Findings tagged **safety**
+(injury, allergic reaction, a product hazard) are sorted to the top of the document,
+whatever team owns them. Sections with nothing material this week get one line saying
+so, not filler. Low-volume agents (fewer than about 20 handovers in the week) get the
+scorecard and safety only, with the rest rolled into the quarterly review.
 
-1. **Headline.** Three sentences: how the month went, the biggest problem, the decision
+1. **Headline.** Three sentences: how the week went, the biggest problem, the decision
    most needed.
-2. **Scorecard.** Contact rate, contacts, one-touch rate, real resolution, repeat contact
-   rate, share of negative sentiment, satisfaction, effort, time to a person, cost to serve, refund and compensation cost,
-   return rate, repeat buyers, revenue from conversations, and public
-   review rating where readable. Each against last month, the three-month trend and the
-   target. Mark each number measured or estimated. Separate leading indicators (repeat
-   contacts, effort, time to a person) from lagging ones (satisfaction, retention), so a
-   problem shows before it reaches the lagging numbers.
-3. **Voice of the customer.** The 5 to 7 biggest themes in customers' words, with volume
-   and trend. Take quotes from the negative-sentiment conversations and from the CSAT
-   comments (these cover only conversations the bot solved; say so). Where they get frustrated and where they work hardest. What they praise.
-   What they ask for that does not exist. Which journey stage causes most contacts
-   (before purchase, checkout, delivery, first use, return, repeat purchase). What
-   changed since last month. How customers react to the bot. Where public reviews are
-   readable, say which themes appear there and not in support, and the reverse.
-4. **Top five recommendations** across the company, ranked by impact.
-5. **Policy recommendations.** Refunds, exchanges, fees, cancellations, warranty,
-   compensation, and what staff and the agent may grant without asking. Judge each
-   policy on five tests: fair to the customer, simple enough to state in one sentence,
-   economically sound (cost of disputes and exceptions against the alternative),
-   executable by the agent and staff with the data they have, and testable. Give every
-   policy change a pilot: a limited period or segment, the agent applying the new rule,
-   the number to compare, the threshold for success and how to roll back. An accepted
-   pilot goes to `cx-review-loop` as a proposal with its start and end dates; you measure
-   it at the end date and report it under last month's decisions.
-6. **Prevent, automate or keep human,** one line per contact reason:
-   - Prevent when the cause sits upstream with another team.
-   - Automate when the answer is in data the agent can reach, the risk is low, and real
-     resolution can be checked.
-   - Keep human for judgment, exceptions that need authority, high-value or emotional
-     cases, and safety or legal matters. Then check that people reach a person quickly
-     and that the person can settle it.
-   Add what the human team spends its time on: the share of human replies that repeat
-   information the agent had, against judgment work.
-7. **Asks by owning team.** For each team: the issue, monthly volume and cost, evidence,
-   the ask, a suggested owner and date, and how impact will be measured. Write each ask
-   so it can be forwarded on its own. Include:
+2. **Scorecard.** Contacts, contact rate, one-touch rate, real resolution, repeat contact
+   rate, share of negative sentiment, satisfaction, time to a person, cost to serve,
+   refund and compensation cost, return rate, revenue from conversations. Each next to
+   its 4-week average and the target. Mark each number measured or estimated, and
+   leave out numbers this agent does not have, with one line saying which.
+3. **Theme table.** One row per handover theme: handovers this week, 4-week average,
+   change, cause (demand, friction, failure, confusion, policy), owning team, and the
+   finding it belongs to. Sorted by handovers this week, safety-tagged themes first.
+4. **Findings by owning team.** For each team (product, website, operations,
+   marketing, finance, support, an outside partner), its findings, each written in
+   the recommendation shape above and each stated once. Include under the right team:
+   - **Policy findings** (refunds, exchanges, fees, cancellations, warranty,
+     compensation, what staff and the agent may grant). Judge a policy on five tests:
+     fair to the customer, simple enough to state in one sentence, economically sound,
+     executable by the agent and staff with the data they have, and testable. Give every
+     policy change a pilot: a limited period or segment, the number to compare, the
+     threshold for success and how to roll back. An accepted pilot goes to
+     `cx-review-loop` as a proposal with its start and end dates.
    - **Return and exchange reasons by product**: wrong size, defect, not as described,
-     changed mind. Each points to a product page, sizing guide or quality fix.
-   - **Customer data problems** seen in conversations: missing or wrong contact details,
-     duplicate accounts, order records that disagree with what the customer received.
-   - **Partner performance**: delivery times per carrier from `getStoreMetrics`, contacts
-     caused by each carrier, payment provider, supplier,
-     marketplace or outsourced support team, against what was agreed with them.
-8. **Quality.** Score a sample every month, 10 bot-handled and 10 handed-over
-   conversations, for correctness against the knowledge and tool results, policy
-   adherence, completeness and tone. Report the scores, the errors nobody complained
-   about, and the trend. Each quarter, ask a team member to score 5 of the same
-   conversations and report where your scores and theirs differ, so the scoring stays
-   calibrated. Where playground tools are available (`createAgentPlaygroundSession`,
-   `sendAgentPlaygroundMessage`), run 5 to 10 test conversations on the scenarios that
-   matter most (a delayed order, a return outside the window, a defect, a pre-sale
-   question) and score them the same way.
-9. **Knowledge health.** Facts the team keeps giving by hand that the knowledge lacks,
-   entries that contradict each other or the prompt, and dated facts (old prices, ended
-   promotions). Hand bot-level fixes to `cx-review-loop`; report the pattern here.
-10. **Escalations and incidents.** Time to a person (`firstHumanReply`) and handovers by
-    weekday and hour (`byHour`) against opening hours, customers left waiting, whether handover summaries let staff act without
-    asking again. Each outage or failure: duration, contacts affected, how customers
-    were told, what prevents a repeat.
-11. **Revenue and retention.** Judge support by the revenue it keeps and creates, not
-    only the contacts it deflects:
-    - **Retention**: repeat buyers from the store, repeat contacts from analytics, and
-      customers asking to cancel an order or subscription,
-      and what kept the ones who stayed; high-value or repeat customers who had a bad
-      experience, listed for outreach by their owner.
-    - **Revenue from conversations**: attributed revenue, pre-sale questions that end
-      without a purchase, upsell moments.
-    - **Demand**: restock requests by product, products and sizes asked for that are not
-      sold, with counts for buying and merchandising.
-    - **Reputation**: well-solved conversations as the moment to ask for a review, and
-      whether that ask happens.
-    - **Competitors**: counts of mentions ("cheaper at", "faster at"). Counts from
-      conversations, not market research.
-12. **Goodwill and compensation.** Coupons, refunds and credits staff gave, from operator
-    threads: how many, typical value, whether they match the policy. Recommend clear
-    limits for what staff and the agent may grant.
-13. **Readiness for upcoming changes.** For each known sale, launch or policy change:
-    the expected contact increase based on the last similar event, and what to prepare
-    (knowledge, staffing, a message sent before customers ask). Keep a short protocol for
-    known disruptions (carrier delays, stock-outs, holidays, site outages): who tells
-    customers, through which channel, with what message, and what the agent's knowledge
-    says meanwhile.
-14. **Risks.** Rising complaint themes, fraud or phishing reaching support, refund and
-    return abuse patterns, privacy issues, tool failures, wrong-answer trends. Contacts
-    about safety (injury, allergic reaction, a product hazard) are counted separately,
-    with how fast a person handled each, and flagged for the legal adviser.
-15. **Last month's decisions.** Each decision, its owner, whether it was done, what the
-    numbers did, and a verdict: keep, adjust or reverse.
+     changed mind.
+   - **Demand**: products, sizes and services asked for that are not sold, restock
+     requests, with counts.
+   - **Partner performance**: carriers, payment provider, supplier, marketplace or
+     outsourced team, against what was agreed.
+   - For each finding, whether to **prevent** it (the cause sits upstream), **automate**
+     it (the answer is in data the agent can reach, low risk) or **keep it human**
+     (judgment, authority, emotional, safety or legal).
+   Bot-level fixes are one line each, pointing to the loop's numbered proposal.
+5. **Also when material this week**, one short paragraph each:
+   - **Escalations and incidents**: time to a person (`firstHumanReply`), handovers by
+     weekday and hour (`byHour`) against opening hours, customers left waiting, each
+     outage with duration, contacts affected and what prevents a repeat.
+   - **Goodwill and compensation**: coupons, refunds and credits staff gave, from the
+     operator threads read, against the policy.
+   - **Readiness for upcoming changes**: for each known sale, launch or policy change,
+     the expected contact increase from the last similar event and what to prepare.
+   - **Risks** not covered by a finding: fraud or phishing reaching support, return
+     abuse, privacy issues, wrong-answer trends.
+   - **Earlier decisions**: each decision, its owner, whether it was done, what the
+     numbers did, and a verdict: keep, adjust or reverse.
+
+Monthly, in the first weekly run of the month, add:
+
+- **Quality.** Score 10 bot-handled and 10 handed-over conversations from the month for
+  correctness against the knowledge and tool results, policy adherence, completeness
+  and tone. Report the scores and the errors nobody complained about. Each quarter, ask
+  a team member to score 5 of the same conversations, so the scoring stays calibrated.
+- **Revenue and retention.** Repeat buyers, cancellation requests, high-value customers
+  with a bad experience (listed for their owner), pre-sale questions that end without a
+  purchase, and competitor mentions, with counts.
 
 ## Quarterly review
 
-The monthly document for the quarter, plus:
+The quarter's weekly findings, merged and re-counted over the quarter, plus the
+quality and revenue sections over the whole quarter, plus:
 
 - Targets for next quarter, proposed from the trend.
 - Capacity: contacts by weekday and hour (`byHour` in the team's timezone) against opening
@@ -296,16 +279,18 @@ Keep one file, `cx-director-log.md`, in your persistent workspace:
 - The contact-reason list and every change to it, with the reason.
 - One line per recommendation: number, date, title, owning team, state (open, accepted
   by whom and when, rejected with reason, done, measured with result), due date.
-- One line per month with the scorecard numbers, so trends need no recomputation.
+- One line per week with the scorecard numbers and the top themes, so trends and
+  4-week averages need no recomputation.
 
 Read it before every run and before acting on a reply. Keep customer personal data out
 of it.
 
 ## Delivery and replies
 
-- Monthly and quarterly: publish the document where the runtime can (a shared document
+- Weekly and quarterly: publish the document where the runtime can (a shared document
   or a file in the team chat), then post a three-line summary with the link: the
-  headline, the top decision needed, and how many recommendations are open.
+  headline, the top decision needed, and how many recommendations are open. Safety
+  findings are also alerted the same day (see "Rules for every run").
 - Write in the team's language.
 - When someone replies with a decision ("accept 3", "reject 5, too costly"), record it
   in the log with who and when, and confirm in one line. If the reply is unclear, ask
@@ -318,7 +303,9 @@ of it.
 
 When the administrator asks for it and the runtime has a scheduler:
 
-- Monthly review: the first working day of the month.
-- Quarterly review: the first working day of the quarter, in place of that month's review.
-- Each job loads `adelante-agent-studio-analyst` and `cx-director-review`, delivers to the
-  chat it was created in, and checks for an existing job before creating one.
+- Weekly review: in the same weekly job as `cx-review-loop`, after the loop's review.
+  The job loads `adelante-agent-studio-analyst`, `cx-review-loop` and
+  `cx-director-review`.
+- Quarterly review: the first weekly run of the quarter, in addition to that week's review.
+- Each job delivers to the chat it was created in and checks for an existing job before
+  creating one.
