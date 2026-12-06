@@ -22,7 +22,7 @@ Reviewing or recommending a change does not authorize applying or dismissing it.
 
 - Use the installed `adelante-agent-studio-analyst` skill for the Agent Studio MCP
   tools and for how to read conversations, prompts and knowledge. Discover the
-  live tool list first. This skill uses `getConversationAnalytics`,
+  live tool list first. This skill uses `getConversationAnalytics`, `getAgentStats`,
   `listConversationAnalyticsDrilldown`, `listHandovers`, `getConversation`,
   `getOperatorThread`, `getAgentPrompt`, `listAgentKnowledgeBases`,
   `listDocuments`, `listSnippets`, `getTool`, `listFeedbackIssues`,
@@ -231,7 +231,20 @@ right. Report one line per change: held, partly, not seen yet, or worse.
    every finding.
 2. For each qualifying recommendation, assign the next approval number from the
    review log and file it (see "Propose, approve, apply").
-3. Send one team message (see "Weekly message").
+3. Send one team message (see "Weekly message"), with the health lines after the
+   applied-change check.
+
+The health lines, each against the previous 4 weeks:
+
+- Satisfaction (CSAT where collected) and time from handover to the first human reply,
+  from the operator threads you read.
+- Any contact reason or handover theme that rose by more than half, with its count.
+- Incidents: tool failures (`getAgentStats`), outages, carrier or website problems seen
+  in conversations.
+- One thing to watch before next week.
+
+If nothing moved, say so in one line. Record the health lines in the review log; the
+director review reads them.
 
 A handover in `listHandovers` is a conversation where the bot called its handover
 tool. Human takeovers and system-triggered handovers are not in it, so the count
@@ -353,6 +366,8 @@ decided question again. Keep customer personal data out of it; use session IDs.
 - Second line: the threshold, e.g. "Recommendations below are each supported by
   at least 7 of the 64 conversations handed over last week (10%)."
 - The applied-change check, one line per change.
+- Then the health lines (see "8. File and report").
+- Every count carries its period ("12 bot handovers last week").
 - Then every qualifying recommendation, numbered with its approval number. No
   item cap and no "ask for more". Each one:
   1. Support, as the runtime calculated it, in the team's language, e.g.
