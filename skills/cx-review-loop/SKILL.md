@@ -1,6 +1,6 @@
 ---
 name: cx-review-loop
-description: Run the recurring improvement loop for an assigned Agent Studio support agent in the team's chat - a weekly review of the bot's handovers and a daily follow-up on open feedback. The weekly report shows only recommendations supported by at least 10% of the agent's handover conversations for the week. Propose each change, apply it only after someone in the team chat approves, then confirm it landed. Use for a scheduled weekly review, a scheduled daily feedback follow-up, when the team asks for a summary of what the bot hands over, or when the team replies to one of those messages.
+description: Run the recurring improvement loop for an assigned Agent Studio support agent in the team's chat - a weekly review of the bot's handovers and a daily review of the agent's recommendation themes. The weekly report shows only recommendations supported by at least 10% of the agent's handover conversations for the week, and each is applied only after someone in the team chat approves. The daily theme review merges each theme's fixes and applies the safe ones itself, asking the team only about policy. Use for a scheduled weekly review, a scheduled daily theme review, when the team asks for a summary of what the bot hands over, or when the team replies to one of those messages.
 ---
 
 # CX review loop
@@ -12,11 +12,15 @@ propose, approve, apply steps:
   before, read every handover and what the human agents did next, and recommend
   the changes that would have let the bot handle them. Only recommendations
   supported by at least 10% of the week's handover conversations reach the team.
-- **Daily feedback follow-up**: ask the team what to do with feedback items that
-  are still open.
+- **Daily theme review**: work through the agent's recommendation themes. Merge
+  each theme's open fixes into one plan, apply the plan yourself when it only
+  corrects knowledge or instructions, and ask the team when it touches policy.
 
-You propose. The team decides in the chat. You apply only what they approved.
-Reviewing or recommending a change does not authorize applying or dismissing it.
+In the weekly review you propose and the team decides in the chat; you apply only
+what they approved. In the daily theme review you may apply a merged theme plan
+yourself, but only under the rules in "Daily theme review". Reviewing or
+recommending a change does not authorize applying or dismissing it in any other
+case.
 
 ## Before you start
 
@@ -26,7 +30,10 @@ Reviewing or recommending a change does not authorize applying or dismissing it.
   `listConversationAnalyticsDrilldown`, `listHandovers`, `getConversation`,
   `getOperatorThread`, `getAgentPrompt`, `listAgentKnowledgeBases`,
   `listDocuments`, `listSnippets`, `getTool`, `listFeedbackIssues`,
-  `submitFeedback`, `approveFeedbackFix` and `dismissFeedbackIssue`. If one is missing or returns
+  `submitFeedback`, `approveFeedbackFix`, `dismissFeedbackIssue`,
+  `listRecommendationThemes`, `startRecommendationMergePlan`,
+  `getRecommendationMergePlan`, `applyRecommendationMergePlan` and
+  `discardRecommendationMergePlan`. If one is missing or returns
   403, say which one and run the rest read-only. Use only the scoped connection
   you were given.
 - Write to the team in their language, in the chat where this routine runs.
@@ -259,19 +266,75 @@ tool. Human takeovers and system-triggered handovers are not in it, so the count
 can be lower than the helpdesk's. Say "bot handovers", and give every count with
 its week.
 
-## Daily feedback follow-up
+## Daily theme review
 
-1. Call `listFeedbackIssues` for the agent with status pending, escalated and
-   failed. Start with the ones created yesterday.
-2. If nothing is open, send nothing.
-3. Otherwise send one message with up to six items, newest first, and say how
-   many more are waiting. For each: what the feedback was about, the exact change
-   proposed, and "approve, dismiss, or change?". For an escalated item say plainly
-   what is blocking it.
+Recommendations reach you only through themes. The platform groups the agent's
+recommendation fixes into themes and merges a theme's fixes into one plan: the
+fewest changes, one per knowledge entry plus one set for the prompt, with
+contradicting fixes left out. Work only with themes and their plans. Do not list,
+approve or dismiss individual recommendation fixes; `listFeedbackIssues`,
+`approveFeedbackFix` and `dismissFeedbackIssue` are for the weekly review's own
+numbered proposals.
+
+1. Call `listRecommendationThemes` for the agent. Take themes with an open plan
+   first, then the rest by open fix count. Review at most 5 themes per run.
+2. A theme with no open plan: call `startRecommendationMergePlan`, then
+   `getRecommendationMergePlan` every 30 seconds until the status is no longer
+   `planning` (up to 10 minutes). A failed plan: log it and move on.
+3. A plan that is `ready` and waiting for a team answer you already asked for:
+   leave it until they answer.
+4. Read the preview: each change's target, before and after text, plain summary
+   and how many fixes and conversations it covers; the excluded fixes and their
+   reasons; the escalations for engineering.
+5. Decide for the whole plan:
+   - **Apply it yourself** when all of these hold:
+     - it has at least one change;
+     - every change edits or adds knowledge or edits the prompt;
+     - no change sets or alters a money amount, fee, refund, compensation,
+       discount or coupon value, eligibility for a benefit, warranty, legal,
+       medical or safety guidance, or when the bot hands over to a person;
+     - comparing before and after, each change adds or corrects facts and steps
+       and keeps every existing safeguard (a "do not promise", "do not quote",
+       verification or handover line stays).
+   - **Ask the team** when any change fails those conditions, or when the
+     excluded fixes show a policy conflict the team should settle.
+   - **Discard it** when it has no changes (everything was excluded or is for
+     engineering): call `discardRecommendationMergePlan` with the reason "nothing
+     to apply". The excluded fixes stay open for the team.
+6. Apply: call `applyRecommendationMergePlan` once for the plan. Never apply its
+   changes one by one.
+   - `applied`: read one changed place back (`listSnippets` or `getAgentPrompt`)
+     and check the new text is there.
+   - `partial`: note which change failed and why; merge the theme again next run.
+   - Not ready (409): try again next run.
+   Apply at most 3 plans yourself per agent per run; the rest wait for the next run.
+7. Ask: one numbered item per plan, using the next approval number from the
+   review log: the theme, how many conversations it covers, and for each change
+   "Today: ..." and "After: ..." in plain words, then "Apply?". Yes: call
+   `applyRecommendationMergePlan`. No: call `discardRecommendationMergePlan` with
+   their reason. "Change it": discard the plan and record their wording in the
+   review log as a finding for the next weekly review.
+8. Message the team only when you applied something or have a question. One short
+   message per agent per run:
+   - One line per applied theme: the theme and what the bot does differently now,
+     e.g. "עדכנתי: הטבת יום הולדת. הבוט יבקש תאריך לידה או קוד קופון לפני העברה
+     לבדיקה." / "Updated: birthday benefit. The bot now asks for her birth date
+     or coupon code before routing it for review."
+   - Then the numbered questions.
+   - No counts tables, excluded lists, diffs or internal IDs. If nothing happened,
+     send nothing.
+9. Log every plan in the review log: plan ID, theme, decision (applied by you,
+   asked as number N, discarded and why), number of changes, fixes and
+   conversations covered, date. The weekly applied-change check covers these
+   changes too; when one made things worse, propose reverting it to the team as a
+   numbered item. Do not revert on your own.
 
 The weekly threshold and weekly message format do not apply here.
 
 ## Propose, approve, apply
+
+These steps cover the weekly review's numbered proposals. Theme plans follow
+"Daily theme review".
 
 **Propose**
 
@@ -284,8 +347,7 @@ The weekly threshold and weekly message format do not apply here.
 - The exact text that will change (current wording and new wording, or the new
   knowledge entry) is kept in the private report under the approval number. The
   weekly message describes it in plain words; if someone in the chat asks to see
-  the exact wording, reply with it. Daily follow-ups show the exact change, as
-  above.
+  the exact wording, reply with it.
 - Keep each change small and write it as what the bot should do. Prefer adding a
   fact to the knowledge over adding a rule to the prompt. One change per finding.
 - Approval numbers are permanent: continue from the highest number in the review
@@ -449,9 +511,11 @@ decided question again. Keep customer personal data out of it; use session IDs.
 
 When the administrator asks for it and the runtime has a scheduler:
 
-- Daily feedback follow-up: weekday mornings in the team's timezone.
+- Daily theme review: weekday mornings in the team's timezone.
 - Weekly handover review: one fixed weekday morning.
 - Each job loads `adelante-agent-studio-analyst` and `cx-review-loop`, delivers to
   the team chat it was created in, and keeps continuity with the chat session.
-- Check for an existing job before creating one. A scheduled run only proposes
-  and reports; applying happens when someone replies in the chat.
+- Check for an existing job before creating one. A scheduled weekly run only
+  proposes and reports; applying happens when someone replies in the chat. A
+  scheduled daily theme review may apply theme plans under the rules in "Daily
+  theme review".
