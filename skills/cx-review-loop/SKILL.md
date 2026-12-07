@@ -363,6 +363,11 @@ decided question again. Keep customer personal data out of it; use session IDs.
 - Second line: the threshold, e.g. "Recommendations below are each supported by
   at least 7 of the 64 conversations handed over last week (10%)."
 - The applied-change check, one line per change.
+- "Applied this week": the theme plans and submitted feedback fixes
+  `cx-daily-review` applied since the last weekly message, from the review log,
+  one line each with what the bot does differently now. Then the escalations it
+  recorded, once each, with what is blocking them. Leave the section out when
+  there is nothing to report.
 - Then the health lines (see "8. File and report").
 - Every count carries its period ("12 bot handovers last week").
 - Then every qualifying recommendation, numbered with its approval number. No
