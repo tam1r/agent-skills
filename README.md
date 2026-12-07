@@ -51,13 +51,12 @@ live configuration again to make sure the change stuck.
 
 ## CX Review Loop
 
-The `cx-review-loop` skill runs the recurring improvement routine for one support agent in your
-team's chat. It builds on the Analyst skill.
+The `cx-review-loop` skill runs the weekly handover review for one support agent in your team's
+chat. It builds on the Analyst skill.
 
 | Routine | What it does |
 |---|---|
 | Weekly handover review | Compares last week's automation rate with the four weeks before, adds health lines (satisfaction, time to a person, spikes, incidents), reads every bot handover and what your team did next, sorts each by why the bot handed over, and recommends the knowledge or wording changes that would let the bot handle them. Only recommendations supported by at least 10% of the week's handed-over conversations reach the team |
-| Daily review | Merges each recommendation theme's fixes into one plan and reviews the feedback the team submitted; applies plans and fixes that only correct knowledge or instructions, and asks the team about the ones that touch policy |
 
 Each change is kept with its exact text under a permanent approval number. Nothing is applied
 until someone in the team chat approves it, and each applied change is read back and confirmed.
@@ -66,6 +65,22 @@ until someone in the team chat approves it, and each applied change is read back
 npx skills add tam1r/agent-skills \
   --skill adelante-agent-studio-analyst \
   --skill cx-review-loop \
+  -g -y
+```
+
+## CX Daily Review
+
+The `cx-daily-review` skill runs the daily review for one support agent in your team's chat. It
+builds on the Analyst skill and shares the review log with `cx-review-loop`.
+
+| Routine | What it does |
+|---|---|
+| Daily review | Merges each recommendation theme's fixes into one plan and reviews the feedback the team submitted; applies plans and fixes that only correct knowledge or instructions, and asks the team about the ones that touch policy |
+
+```bash
+npx skills add tam1r/agent-skills \
+  --skill adelante-agent-studio-analyst \
+  --skill cx-daily-review \
   -g -y
 ```
 
