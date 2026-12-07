@@ -1,6 +1,6 @@
 ---
 name: cx-daily-review
-description: Run the daily review for an assigned Agent Studio support agent in the team's chat - work through the agent's recommendation themes and the feedback the team submitted. Merge each theme's open fixes into one plan, apply a theme plan or a submitted fix yourself when it only corrects knowledge or instructions, ask the team when it touches policy, and send one short message only when something changed or a question is open. Use for a scheduled daily review, or when the team replies to one of its numbered questions.
+description: Run the daily review for an assigned Agent Studio support agent in the team's chat - work through the agent's recommendation themes and the feedback the team submitted. Merge each theme's open fixes into one plan, apply a theme plan or a submitted fix yourself when it only corrects knowledge or instructions, and ask the team when it touches policy. It messages the chat only with new questions, at most once a day; applied changes and escalations are reported in cx-review-loop's weekly message. Use for a scheduled daily review, or when the team replies to one of its numbered questions.
 ---
 
 # CX daily review
@@ -57,8 +57,8 @@ only when all of these hold:
   feedback.
 
 When a change fails any of these, ask the team. Never apply an escalation (a
-missing tool, an integration, an unclear case): say once what is blocking it and
-that Adelante needs to handle it.
+missing tool, an integration, an unclear case): record what is blocking it in the
+review log for the weekly message.
 
 ## Recommendation themes
 
@@ -107,29 +107,31 @@ that Adelante needs to handle it.
    - **Ask the team** when it fails the rules: one numbered item with what the
      person asked, "Today: ..." and "After: ...", then "Apply?". Yes: call
      `approveFeedbackFix`. No: call `dismissFeedbackIssue` with their reason.
-   - **An escalation**: do not apply. One line saying what is blocking it, once
-     per item.
+   - **An escalation**: do not apply. Record what is blocking it in the review
+     log; the weekly message reports it once.
    - **No fix proposed** (`NO_FIX`): leave it.
 
 ## Limits, message and log
 
 - Apply at most 3 theme plans and 5 submitted fixes yourself per agent per run.
   The rest wait for the next run.
-- Message the team only when you applied something or have a question. One short
-  message per agent per run:
-  - One line per applied theme or submitted fix: what the bot does differently
-    now, e.g. "עדכנתי: הטבת יום הולדת. הבוט יבקש תאריך לידה או קוד קופון לפני
-    העברה לבדיקה." / "Updated: birthday benefit. The bot now asks for her birth
-    date or coupon code before routing it for review." For submitted feedback,
-    name who asked when you know it ("Applied Noa's feedback: ...").
-  - Then the numbered questions, then the escalation lines.
-  - No counts tables, excluded lists, diffs or internal IDs. If nothing happened,
-    send nothing.
+- Do not message the chat about what you applied or escalated. Record each in the
+  review log with a one-line plain description of what the bot does differently
+  now, e.g. "Birthday benefit: the bot asks for her birth date or coupon code
+  before routing it for review." For submitted feedback, note who asked when you
+  know it. `cx-review-loop` lists these once in its weekly message under "Applied
+  this week".
+- Message the chat only when you have a new numbered question, at most one message
+  per agent per day. Keep at most 3 questions open at a time; when 3 are open, new
+  ones wait until earlier ones are answered. Never repeat a question you already
+  asked; record the open questions in the review log. No counts tables, excluded
+  lists, diffs or internal IDs. Most days you send nothing.
 - Log every plan and every submitted item in the review log: plan or issue ID,
   theme or short title, decision (applied by you, asked as number N, discarded or
-  dismissed and why, escalated), and date. `cx-review-loop`'s weekly
-  applied-change check covers these changes too; when one made things worse,
-  propose reverting it to the team as a numbered item. Do not revert on your own.
+  dismissed and why, escalated), the one-line description, and date.
+  `cx-review-loop`'s weekly applied-change check covers these changes too; when one
+  made things worse, propose reverting it to the team as a numbered item. Do not
+  revert on your own.
 
 ## Answers to your questions
 
