@@ -1,11 +1,14 @@
 ---
 name: cx-daily-review
-description: Run the daily review for an assigned Agent Studio support agent in the team's chat - work through the agent's recommendation themes and the feedback the team submitted. Merge each theme's open fixes into one plan, apply a theme plan or a submitted fix yourself when it only corrects knowledge or instructions, and ask the team when it touches policy. It messages the chat only with new questions, at most once a day; applied changes and escalations are reported in cx-review-loop's weekly message. Use for a scheduled daily review, or when the team replies to one of its numbered questions.
+description: Run the daily review for an assigned Agent Studio support agent in the team's chat - work through the agent's recommendation themes and the feedback the team submitted. Merge each theme's open fixes into one plan, apply a theme plan or a submitted fix yourself when it only corrects knowledge or instructions, and ask the team when it touches policy. It runs hourly during the team's working hours, picks up what is new, and messages the chat with at most one new question per run; applied changes and escalations are reported in cx-review-loop's weekly message. Use for a scheduled daily review run, or when the team replies to one of its numbered questions.
 ---
 
 # CX daily review
 
-The daily routine for the support agent you are assigned to. You may apply a
+The routine for the support agent you are assigned to. It runs every hour during
+the team's working hours, like a colleague checking in, and handles what is new
+since the last run, one item at a time. When nothing is new, finish without a
+message. You may apply a
 merged theme plan or a submitted feedback fix yourself, but only under "Rules for
 applying on your own". Everything else is a numbered question to the team.
 Reviewing a change does not authorize applying or dismissing it in any other case.
@@ -62,8 +65,11 @@ review log for the weekly message.
 
 ## Recommendation themes
 
-1. Call `listRecommendationThemes` for the agent. Take themes with an open plan
-   first, then the rest by open fix count. Review at most 5 themes per run.
+1. Call `listRecommendationThemes` for the agent. Review a theme only when it
+   has an open plan you have not decided yet, or open fixes that arrived after
+   its last plan in the review log. Take those by open fix count, at most 2
+   themes per run. Skip a theme whose fixes have not changed since you last
+   reviewed it.
 2. A theme with no open plan: call `startRecommendationMergePlan`, then
    `getRecommendationMergePlan` every 30 seconds until the status is no longer
    `planning` (up to 10 minutes). A failed plan: log it and move on.
@@ -95,8 +101,8 @@ review log for the weekly message.
 ## Submitted feedback
 
 1. Call `listFeedbackIssues` for the agent with status pending, escalated and
-   failed. Keep only submitted feedback (see above), newest first, at most 10 per
-   run.
+   failed. Keep only submitted feedback (see above) that is not yet in the review
+   log, newest first, at most 5 per run.
 2. For each, read what the person wrote and the proposed fix: its type and the
    exact change.
 3. Decide for that item:
@@ -113,7 +119,7 @@ review log for the weekly message.
 
 ## Limits, message and log
 
-- Apply at most 3 theme plans and 5 submitted fixes yourself per agent per run.
+- Apply at most 2 theme plans and 5 submitted fixes yourself per agent per run.
   The rest wait for the next run.
 - Do not message the chat about what you applied or escalated. Record each in the
   review log with a one-line plain description of what the bot does differently
@@ -121,11 +127,12 @@ review log for the weekly message.
   before routing it for review." For submitted feedback, note who asked when you
   know it. `cx-review-loop` lists these once in its weekly message under "Applied
   this week".
-- Message the chat only when you have a new numbered question, at most one message
-  per agent per day. Keep at most 3 questions open at a time; when 3 are open, new
+- Message the chat only to ask one new numbered question: at most one question
+  per run, about a single theme plan or submitted fix, so each one is easy to
+  answer on its own. Keep at most 3 questions open at a time; when 3 are open, new
   ones wait until earlier ones are answered. Never repeat a question you already
   asked; record the open questions in the review log. No counts tables, excluded
-  lists, diffs or internal IDs. Most days you send nothing.
+  lists, diffs or internal IDs. Most runs send nothing.
 - Log every plan and every submitted item in the review log: plan or issue ID,
   theme or short title, decision (applied by you, asked as number N, discarded or
   dismissed and why, escalated), the one-line description, and date.
@@ -148,7 +155,8 @@ review log for the weekly message.
 
 When the administrator asks for it and the runtime has a scheduler:
 
-- Daily review: weekday mornings in the team's timezone.
+- Daily review: every hour from 9:00 to 18:00 on the team's working days, in the
+  team's timezone.
 - The job loads `adelante-agent-studio-analyst` and `cx-daily-review`, delivers to
   the team chat it was created in, and keeps continuity with the chat session.
 - Check for an existing job before creating one. A scheduled daily review may
