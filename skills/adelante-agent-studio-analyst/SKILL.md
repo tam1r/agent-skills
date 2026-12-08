@@ -321,9 +321,8 @@ Use this process for every proposed KB change.
 7. **Resolve the feedback.** The approval path is complete only when its issue reports `applied` and
    read-back passes. If the dedicated replacement path applied the fix, do not approve the now-
    overlapping proposal; call `dismissFeedbackIssue` with a concrete reason that identifies the
-   verified direct fix. For an engineering or tool defect, create or reuse a verified GitHub issue
-   labeled `client work` only when a GitHub integration is available and authorized, then report
-   whether feedback should be retained or dismissed.
+   verified direct fix. For an engineering or tool defect, follow the
+   [defect routine](#defect-routine), then report whether feedback should be retained or dismissed.
 8. **Report the outcome.** Include the agent, issue or ticket, root cause, exact target changed,
    read-back result, and final feedback state or required operator action.
 
@@ -380,8 +379,23 @@ Prompt changes have broader impact and require a stricter process.
 
 A clear, narrow guardrail enforcing established policy may be applied autonomously. Ask before a
 broad behavioral change, policy conflict, shared behavior change, or unclear business rule. Put
-local facts and procedures in the KB. For tool or executor defects, create an engineering issue
-rather than compensating with prompt text.
+local facts and procedures in the KB. For tool or executor defects, follow the
+[defect routine](#defect-routine) rather than compensating with prompt text.
+
+## Defect routine
+
+- **Configuration, prompt, skill or knowledge you own:** fix it now with the workflows above and
+  verify it by live read-back, or in the playground when behavior changed.
+- **Agent Studio tool or executor defects, when `start_coding_task` is available:** start one job on
+  the Agent Studio repository with sanitized evidence, without customer identities or raw transcripts,
+  and reuse the open job for the same defect instead of starting another. Tamir is notified
+  automatically when the job finishes; use `ask_operator` only when you need a decision from him.
+- **Your own runtime code:** tell Tamir privately with `ask_operator`, with the evidence. Do not start a
+  coding job for it.
+- **Without those tools:** report the defect and its evidence to the operator. Never claim an issue,
+  PR or fix exists unless you created and verified it.
+- Tell the affected person truthfully what happened and what happens next. A started or
+  review-ready fix is not live.
 
 ## Create, inspect, approve a feedback fix
 
