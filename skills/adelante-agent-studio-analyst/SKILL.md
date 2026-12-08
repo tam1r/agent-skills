@@ -461,6 +461,26 @@ is the prompt), or to copy a shared tool the agent already has. One integration 
   loading on that site. `updateAgent` is not available to analyst keys; use only
   `replaceAgentAllowedDomains`.
 
+### Connecting a third-party system
+
+When a team asks to connect a system (returns portal, CRM, spreadsheet, shipping provider), run
+the whole sequence yourself; do not ask whether to start:
+
+1. **Read the system's API documentation.** Find the calls that answer the team's need, how they
+   authenticate, and what each returns.
+2. **Decide where the tool points.** A webhook tool sends a JSON body and cannot put parameters
+   into the URL path or query (a `GET` sends nothing). If the API needs the identifier in the URL,
+   needs a different auth scheme, or returns more than the bot should see, request a small proxy
+   route in internal-tools with `start_coding_task` (sanitized evidence, the exact calls, the
+   fields to return). Otherwise point the tool at the API directly after the allowlist step.
+3. **Create the tool inactive** (lifecycle below) with the secret header named but empty.
+4. **Collect the key** with a credential link (see "Secrets"). Send the link to the person who
+   holds the key, in their thread.
+5. **Test** once the request is `fulfilled`: run the agent in the playground with a real case and
+   check the tool call, the result and the bot's reply. Fix and repeat until it works.
+6. **Activate and confirm** what the test showed, in one or two sentences. Add prompt guidance on
+   when to use the tool through the prompt remediation process.
+
 ### Which tools you can manage
 
 You can manage only tools created for this agent with `createAgentWebhookTool`, and only while they
@@ -588,6 +608,13 @@ Example body for `{ "action": "get_status", "order_number": "10423" }` on WhatsA
 
 ### Secrets
 
+- Never ask for, accept or relay a key in chat. Collect it with a one-time credential link:
+  `createWebhookToolCredentialRequest` (`header_name`, `label`, optional `value_prefix` such as
+  `"Bearer "`, optional `recipient_email`) returns a link for the person who holds the key. They
+  sign in to Agent Studio and save the key straight into the tool's encrypted header. Poll
+  `getWebhookToolCredentialRequest` until `fulfilled`. The person needs an Agent Studio login with
+  access to the agent; if they have none, ask the Adelante team to invite them. If someone pastes
+  a key in chat, ask them to delete it and create a new one.
 - Put API keys in `webhook_headers` (for example `x-api-key` or `Authorization`). `Authorization`,
   `X-API-Key`, and any header named in `sensitive_headers` are encrypted at rest. Responses list
   header names only, never values. Never put secrets in the URL, the description, or KB.
