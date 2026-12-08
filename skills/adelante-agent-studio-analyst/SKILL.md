@@ -463,16 +463,16 @@ is the prompt), or to copy a shared tool the agent already has. One integration 
 
 ### Connecting a third-party system
 
-When a team asks to connect a system (returns portal, CRM, spreadsheet, shipping provider), run
-the whole sequence yourself; do not ask whether to start:
+When the user asks to connect a system (returns portal, CRM, spreadsheet, shipping provider), use
+this sequence:
 
 1. **Read the system's API documentation.** Find the calls that answer the team's need, how they
    authenticate, and what each returns.
 2. **Decide where the tool points.** A webhook tool sends a JSON body and cannot put parameters
    into the URL path or query (a `GET` sends nothing). If the API needs the identifier in the URL,
-   needs a different auth scheme, or returns more than the bot should see, request a small proxy
-   route in internal-tools with `start_coding_task` (sanitized evidence, the exact calls, the
-   fields to return). Otherwise point the tool at the API directly after the allowlist step.
+   needs a different auth scheme, or returns more than the bot should see, it needs a small proxy
+   endpoint (your own, a Make or Zapier scenario, or one the Adelante team builds). Otherwise point
+   the tool at the API directly after the allowlist step.
 3. **Create the tool inactive** (lifecycle below) with the secret header named but empty.
 4. **Collect the key** with a credential link (see "Secrets"). Send the link to the person who
    holds the key, in their thread.
