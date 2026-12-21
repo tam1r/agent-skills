@@ -68,19 +68,19 @@ npx skills add tam1r/agent-skills \
   -g -y
 ```
 
-## CX Daily Review
+## Agent Loop Review
 
-The `cx-daily-review` skill runs the daily review for one support agent in your team's chat. It
+The `agent-loop-review` skill runs the daily review for one support agent in your team's chat. It
 builds on the Analyst skill and shares the review log with `cx-review-loop`.
 
 | Routine | What it does |
 |---|---|
-| Daily review | Merges each recommendation theme's fixes into one plan and reviews the feedback the team submitted; applies plans and fixes that only correct knowledge or instructions, and asks the team about the ones that touch policy |
+| Daily review | One short message: what Agent Loop changed on the bot, yes or no questions for the changes that need the team's decision (including fixes from the team's own feedback), and what requires development. Sends nothing when there is no news |
 
 ```bash
 npx skills add tam1r/agent-skills \
   --skill adelante-agent-studio-analyst \
-  --skill cx-daily-review \
+  --skill agent-loop-review \
   -g -y
 ```
 

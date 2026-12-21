@@ -1,6 +1,6 @@
 ---
 name: cx-review-loop
-description: Run the weekly handover review for an assigned Agent Studio support agent in the team's chat - measure last week's automation, read every bot handover and what the team did next, and recommend the changes that would let the bot handle them. Only recommendations supported by at least 10% of the agent's handover conversations for the week reach the team, and each is applied only after someone in the team chat approves it. Use for a scheduled weekly review, when the team asks for a summary of what the bot hands over, or when the team replies to one of its numbered items. The daily review of themes and submitted feedback is the cx-daily-review skill.
+description: Run the weekly handover review for an assigned Agent Studio support agent in the team's chat - measure last week's automation, read every bot handover and what the team did next, and recommend the changes that would let the bot handle them. Only recommendations supported by at least 10% of the agent's handover conversations for the week reach the team, and each is applied only after someone in the team chat approves it. Use for a scheduled weekly review, when the team asks for a summary of what the bot hands over, or when the team replies to one of its numbered items. Agent Loop themes and submitted feedback belong to the agent-loop-review skill.
 ---
 
 # CX review loop: weekly handover review
@@ -13,8 +13,8 @@ conversations reach the team.
 
 You propose and the team decides in the chat; you apply only what they approved.
 Reviewing or recommending a change does not authorize applying or dismissing it.
-The daily review of recommendation themes and submitted feedback is a separate
-skill, `cx-daily-review`; leave those items to it.
+Agent Loop themes and submitted feedback belong to a separate skill,
+`agent-loop-review`; leave those items to it.
 
 ## Before you start
 
@@ -38,10 +38,9 @@ skill, `cx-daily-review`; leave those items to it.
 
 ### 1. Measure
 
-1. The review week is the 7 complete days that end 3 calendar days before the
-   run, so the team has had time to answer the last handovers. Without the lag
-   the newest handovers have no human reply yet and cannot be classified (in a
-   test run, all 50 handovers from the last day had none). Call
+1. The review week is the last 7 complete days before the run, in the team's
+   timezone. The newest handovers may have no human reply yet: leave those
+   unclassified and say how many there are. Call
    `getConversationAnalytics` for the agent over the review week, and once over
    the 28 days before it. Report the week's conversations, bot
    handovers and automation rate next to the 4-week rate. When the agent runs on
@@ -260,8 +259,8 @@ its week.
 
 ## Propose, approve, apply
 
-These steps cover the weekly review's numbered proposals. Theme plans and
-submitted feedback belong to `cx-daily-review`.
+These steps cover the weekly review's numbered proposals. Agent Loop
+themes and submitted feedback belong to `agent-loop-review`.
 
 **Propose**
 
@@ -343,8 +342,9 @@ team chat.
 
 ## Review log
 
-Keep one file, `cx-review-log.md`, in your persistent workspace. One line per
-item: approval number, date, feedback issue ID, short title, finding, state
+The review log is the runtime's review record tool when it has one. Use only that
+tool then, and follow its field rules and item numbers. In a runtime without one, keep
+a single file, `cx-review-log.md`, in your persistent workspace. One line per item: approval number, date, feedback issue ID, short title, finding, state
 (proposed, approved by whom and when, applied on which date, dismissed with
 reason, waiting on Adelante, waiting on team). Record team decisions on rules and
 policy questions too ("keep the transfer rule for X, decided by whom, when"). Add
@@ -357,17 +357,13 @@ decided question again. Keep customer personal data out of it; use session IDs.
 
 ## Weekly message
 
-- One message per agent per week. Short lines, numbered items, no tables.
+- One report per agent per week, sent as one message, or as the parts the runtime
+  splits it into. Short lines, numbered items, no tables.
 - First line: "Last week: N bot handovers in M conversations, X% automated
   (4-week average Y%)."
 - Second line: the threshold, e.g. "Recommendations below are each supported by
   at least 7 of the 64 conversations handed over last week (10%)."
 - The applied-change check, one line per change.
-- "Applied this week": the theme plans and submitted feedback fixes
-  `cx-daily-review` applied since the last weekly message, from the review log,
-  one line each with what the bot does differently now. Then the escalations it
-  recorded, once each, with what is blocking them. Leave the section out when
-  there is nothing to report.
 - Then the health lines (see "8. File and report").
 - Every count carries its period ("12 bot handovers last week").
 - Then every qualifying recommendation, numbered with its approval number. No
