@@ -1,6 +1,6 @@
 ---
 name: cx-review-loop
-description: Run the weekly handover review for an assigned Agent Studio support agent in the team's chat - measure last week's automation, read every bot handover and what the team did next, and recommend the changes that would let the bot handle them. Only recommendations supported by at least 10% of the agent's handover conversations for the week reach the team, and each is applied only after someone in the team chat approves it. The same message lists what Agent Loop changed on the bot and asks the team about its waiting changes and about the feedback the team submitted. Use for a scheduled weekly review, when the team asks for a summary of what the bot hands over, or when the team replies to one of its numbered items.
+description: Run the weekly handover review for an assigned Agent Studio support agent in the team's chat - measure last week's automation, read every bot handover and what the team did next, and recommend the changes that would let the bot handle them. Only recommendations supported by at least 10% of the agent's handover conversations for the week reach the team, and each is applied only after someone in the team chat approves it. Use for a scheduled weekly review, when the team asks for a summary of what the bot hands over, or when the team replies to one of its numbered items. Agent Loop themes and submitted feedback belong to the agent-loop-review skill.
 ---
 
 # CX review loop: weekly handover review
@@ -13,8 +13,8 @@ conversations reach the team.
 
 You propose and the team decides in the chat; you apply only what they approved.
 Reviewing or recommending a change does not authorize applying or dismissing it.
-Agent Loop themes and the feedback the team submitted are part of the same review
-and the same message.
+Agent Loop themes and submitted feedback belong to a separate skill,
+`agent-loop-review`; leave those items to it.
 
 ## Before you start
 
@@ -24,11 +24,10 @@ and the same message.
   `listConversationAnalyticsDrilldown`, `listHandovers`, `getConversation`,
   `getOperatorThread`, `getAgentPrompt`, `listAgentKnowledgeBases`,
   `listDocuments`, `listSnippets`, `getTool`, `listFeedbackIssues`,
-  `submitFeedback`, `approveFeedbackFix`, `dismissFeedbackIssue`,
-  `listRecommendationThemes`, `getRecommendationMergePlan`,
-  `applyRecommendationMergePlan` and `discardRecommendationMergePlan`. If one is
-  missing or returns 403, say which one and run the rest read-only. Use only the
-  scoped connection you were given.
+  `submitFeedback`, `approveFeedbackFix` and `dismissFeedbackIssue`. If one is
+  missing or returns
+  403, say which one and run the rest read-only. Use only the scoped connection
+  you were given.
 - Write to the team in their language, in the chat where this routine runs.
 - Read the review log (see "Review log") before anything else, so a reply days
   later still maps to the right item and decisions already made are not asked again.
@@ -232,70 +231,7 @@ the 7 days before the change with the days since. Read one or two conversations
 of that finding since the change and check the bot handled them and its answer was
 right. Report one line per change: held, partly, not seen yet, or worse.
 
-### 8. Agent Loop themes
-
-Agent Studio groups the bot's handovers into themes and writes the changes for each
-theme as one plan. It applies the safe changes itself. Never start a plan, and never
-apply one without a team answer. Every change that is left has one owner:
-
-| What | Owner | What you do |
-|---|---|---|
-| Went live since the last weekly message | done | List it, one line per theme |
-| Waiting, and it edits knowledge or the prompt | the team | Ask yes or no, one numbered question per theme |
-| Needs engineering (a tool, an integration, code) | you, with Adelante | Start the fix or hand it to Adelante, then list it as requires development, in progress |
-
-1. **Went live.** Call `listFeedbackIssues` with status `applied` and source
-   `Recommendation`. Keep the issues applied since the last weekly message that no
-   earlier report listed, and group them by `source_metadata.mergePlanId`. Write one
-   line per theme: what the bot does differently now. Leave out changes the team
-   approved in the chat; they already got a reply.
-2. **Waiting for the team.** Call `listRecommendationThemes`, and
-   `getRecommendationMergePlan` for each theme whose open plan is `ready`. The changes
-   in `itemIssueIds` that are not in `summary.appliedIssueIds` are waiting. Ask one
-   question per theme that covers all of them: "Today" is what the bot does now, "After"
-   is what it will do. State every amount, condition and promise the change contains, and
-   when it settles a contradiction in the current knowledge, say which version it keeps.
-   Do not repeat an unanswered question about an unchanged plan. Say in the summary which
-   earlier numbers are still waiting for an answer.
-3. **Engineering.** Take the cases in `summary.escalations` of the plans from steps 1 and 2. For each
-   distinct problem not in the review log yet, check that it still happens, then start the
-   fix with your coding tool when the runtime has one and the change is within its scope.
-   Otherwise ask Adelante privately, with what is broken, what is needed and how many
-   conversations it affects. After that, list it in the message under "Requires
-   development, in progress": one plain line with what the bot cannot do today and what is
-   being built, without a date. Log it so it is raised once, and mention it again only when
-   its status changed.
-
-**When the team answers**
-
-- Read the plan again first. If it is no longer `ready`, or its waiting changes differ from
-  the ones you described, describe the current ones and ask again.
-- Yes: call `applyRecommendationMergePlan`, read one changed place back, and reply with
-  what changed. If a change failed, say which one.
-- Yes to part of it: call `approveFeedbackFix` for the approved changes, then handle the
-  rest as a no.
-- No: call `discardRecommendationMergePlan` with their reason. Then call
-  `dismissFeedbackIssue` with the same reason for each case in the `coveredIssueIds` of the
-  declined changes, except a case that a change already live also covers. Without this the
-  theme writes the same change again.
-- "Change it to ...": handle it as a no, then file their wording with `submitFeedback` on one
-  of the theme's conversations, show what it will do, and ask again.
-
-### 9. Submitted feedback
-
-Feedback a person on the team filed about a conversation, with its own proposed fix.
-`Recommendation` items belong to Agent Loop and `Handover Analysis` items are this
-review's own proposals; skip both here.
-
-1. Call `listFeedbackIssues` with status `pending` and `escalated`. Keep the ones filed
-   since the last weekly message, newest first, at most 5. Never bring up older ones.
-2. A knowledge or prompt fix: check that it does what the person asked, then ask one
-   numbered yes or no question with "Today" and "After". Yes: call `approveFeedbackFix`
-   and read the changed place back. No: call `dismissFeedbackIssue` with their reason.
-3. One that needs engineering: handle it like an engineering item in "8. Agent Loop themes".
-4. One with no proposed fix, or an unclear one: ask what they want the bot to do, once.
-
-### 10. File and report
+### 8. File and report
 
 1. Build the private structured report (see "Private structured report") with
    every finding.
@@ -313,7 +249,8 @@ The health lines, each against the previous 4 weeks:
   in conversations.
 - One thing to watch before next week.
 
-If nothing moved, say so in one line. Record the health lines in the review log.
+If nothing moved, say so in one line. Record the health lines in the review log; the
+director review reads them.
 
 A handover in `listHandovers` is a conversation where the bot called its handover
 tool. Human takeovers and system-triggered handovers are not in it, so the count
@@ -322,8 +259,8 @@ its week.
 
 ## Propose, approve, apply
 
-These steps cover the weekly review's numbered proposals. Agent Loop themes follow
-"8. Agent Loop themes", and submitted feedback follows "9. Submitted feedback".
+These steps cover the weekly review's numbered proposals. Agent Loop
+themes and submitted feedback belong to `agent-loop-review`.
 
 **Propose**
 
@@ -427,13 +364,7 @@ decided question again. Keep customer personal data out of it; use session IDs.
 - Second line: the threshold, e.g. "Recommendations below are each supported by
   at least 7 of the 64 conversations handed over last week (10%)."
 - The applied-change check, one line per change.
-- "Applied this week": the Agent Loop themes that went live since the last weekly
-  message, one line each with what the bot does differently now. Leave the section out
-  when there is nothing to report.
-- Then the Agent Loop themes and the submitted feedback waiting for the team's yes or
-  no, numbered, and what requires development, one line each. The 10% threshold does
-  not apply to them.
-- Then the health lines (see "10. File and report").
+- Then the health lines (see "8. File and report").
 - Every count carries its period ("12 bot handovers last week").
 - Then every qualifying recommendation, numbered with its approval number. No
   item cap and no "ask for more". Each one:

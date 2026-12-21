@@ -57,8 +57,6 @@ chat. It builds on the Analyst skill.
 | Routine | What it does |
 |---|---|
 | Weekly handover review | Compares last week's automation rate with the four weeks before, adds health lines (satisfaction, time to a person, spikes, incidents), reads every bot handover and what your team did next, sorts each by why the bot handed over, and recommends the knowledge or wording changes that would let the bot handle them. Only recommendations supported by at least 10% of the week's handed-over conversations reach the team |
-| Agent Loop themes | In the same message: what Agent Loop changed on the bot, a yes or no question for each waiting change, and what requires development |
-| Submitted feedback | In the same message: a yes or no question for each fix your team's own feedback led to |
 
 Each change is kept with its exact text under a permanent approval number. Nothing is applied
 until someone in the team chat approves it, and each applied change is read back and confirmed.
@@ -67,6 +65,22 @@ until someone in the team chat approves it, and each applied change is read back
 npx skills add tam1r/agent-skills \
   --skill adelante-agent-studio-analyst \
   --skill cx-review-loop \
+  -g -y
+```
+
+## Agent Loop Review
+
+The `agent-loop-review` skill runs the daily review for one support agent in your team's chat. It
+builds on the Analyst skill and shares the review log with `cx-review-loop`.
+
+| Routine | What it does |
+|---|---|
+| Daily review | One short message: what Agent Loop changed on the bot, yes or no questions for the changes that need the team's decision (including fixes from the team's own feedback), and what requires development. Sends nothing when there is no news |
+
+```bash
+npx skills add tam1r/agent-skills \
+  --skill adelante-agent-studio-analyst \
+  --skill agent-loop-review \
   -g -y
 ```
 
