@@ -75,7 +75,7 @@ builds on the Analyst skill and shares the review log with `cx-review-loop`.
 
 | Routine | What it does |
 |---|---|
-| Daily review | Merges each recommendation theme's fixes into one plan and reviews the feedback the team submitted; applies plans and fixes that only correct knowledge or instructions, and asks the team about the ones that touch policy |
+| Daily review | Reviews the feedback the team submitted; applies fixes that only correct knowledge or instructions, and asks the team about the ones that touch policy |
 
 ```bash
 npx skills add tam1r/agent-skills \
