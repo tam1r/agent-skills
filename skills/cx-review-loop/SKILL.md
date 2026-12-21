@@ -39,10 +39,9 @@ leave those items to it.
 
 ### 1. Measure
 
-1. The review week is the 7 complete days that end 3 calendar days before the
-   run, so the team has had time to answer the last handovers. Without the lag
-   the newest handovers have no human reply yet and cannot be classified (in a
-   test run, all 50 handovers from the last day had none). Call
+1. The review week is the last 7 complete days before the run, in the team's
+   timezone. The newest handovers may have no human reply yet: leave those
+   unclassified and say how many there are. Call
    `getConversationAnalytics` for the agent over the review week, and once over
    the 28 days before it. Report the week's conversations, bot
    handovers and automation rate next to the 4-week rate. When the agent runs on
@@ -393,8 +392,9 @@ team chat.
 
 ## Review log
 
-Keep one file, `cx-review-log.md`, in your persistent workspace. One line per
-item: approval number, date, feedback issue ID, short title, finding, state
+The review log is the runtime's review record tool when it has one. Use only that
+tool then, and follow its field rules and item numbers. In a runtime without one, keep
+a single file, `cx-review-log.md`, in your persistent workspace. One line per item: approval number, date, feedback issue ID, short title, finding, state
 (proposed, approved by whom and when, applied on which date, dismissed with
 reason, waiting on Adelante, waiting on team). Record team decisions on rules and
 policy questions too ("keep the transfer rule for X, decided by whom, when"). Add
@@ -407,7 +407,8 @@ decided question again. Keep customer personal data out of it; use session IDs.
 
 ## Weekly message
 
-- One message per agent per week. Short lines, numbered items, no tables.
+- One report per agent per week, sent as one message, or as the parts the runtime
+  splits it into. Short lines, numbered items, no tables.
 - First line: "Last week: N bot handovers in M conversations, X% automated
   (4-week average Y%)."
 - Second line: the threshold, e.g. "Recommendations below are each supported by
