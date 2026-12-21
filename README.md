@@ -70,6 +70,27 @@ npx skills add tam1r/agent-skills \
   -g -y
 ```
 
+## CX Director Review
+
+The `cx-director-review` skill prepares the decision brief for whoever runs customer
+experience. It builds on the Analyst skill and reads the CX Review Loop's log, including its
+weekly health lines.
+
+| Cadence | What it does |
+|---|---|
+| Weekly review (same run as the CX Review Loop) | Scorecard against the 4-week average, a table of handover themes, and each finding once under its owning team, safety first; quality and revenue monthly |
+| Quarterly review | Targets, capacity and staffing, segments compared, cost and value of support, and a one-page executive summary |
+
+It recommends and never changes the agent or any setting. Every number carries its period and
+says whether it is measured or estimated.
+
+```bash
+npx skills add tam1r/agent-skills \
+  --skill adelante-agent-studio-analyst \
+  --skill cx-director-review \
+  -g -y
+```
+
 ## Install
 
 Install the skill globally and let the Skills CLI detect your coding agents:
