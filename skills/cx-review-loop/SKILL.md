@@ -287,8 +287,8 @@ Feedback a person on the team filed about a conversation, with its own proposed 
 `Recommendation` items belong to Agent Loop and `Handover Analysis` items are this
 review's own proposals; skip both here.
 
-1. Call `listFeedbackIssues` with status `pending` and `escalated`. Keep the ones not in
-   the review log yet, newest first, at most 5 per week.
+1. Call `listFeedbackIssues` with status `pending` and `escalated`. Keep the ones filed
+   since the last weekly message, newest first, at most 5. Never bring up older ones.
 2. A knowledge or prompt fix: check that it does what the person asked, then ask one
    numbered yes or no question with "Today" and "After". Yes: call `approveFeedbackFix`
    and read the changed place back. No: call `dismissFeedbackIssue` with their reason.
