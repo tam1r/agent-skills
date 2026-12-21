@@ -57,6 +57,8 @@ chat. It builds on the Analyst skill.
 | Routine | What it does |
 |---|---|
 | Weekly handover review | Compares last week's automation rate with the four weeks before, adds health lines (satisfaction, time to a person, spikes, incidents), reads every bot handover and what your team did next, sorts each by why the bot handed over, and recommends the knowledge or wording changes that would let the bot handle them. Only recommendations supported by at least 10% of the week's handed-over conversations reach the team |
+| Agent Loop themes | In the same message: what Agent Loop changed on the bot, a yes or no question for each waiting change, and what requires development |
+| Submitted feedback | In the same message: a yes or no question for each fix your team's own feedback led to |
 
 Each change is kept with its exact text under a permanent approval number. Nothing is applied
 until someone in the team chat approves it, and each applied change is read back and confirmed.
@@ -65,43 +67,6 @@ until someone in the team chat approves it, and each applied change is read back
 npx skills add tam1r/agent-skills \
   --skill adelante-agent-studio-analyst \
   --skill cx-review-loop \
-  -g -y
-```
-
-## CX Daily Review
-
-The `cx-daily-review` skill runs the daily review for one support agent in your team's chat. It
-builds on the Analyst skill and shares the review log with `cx-review-loop`.
-
-| Routine | What it does |
-|---|---|
-| Daily review | Reviews the feedback the team submitted; applies fixes that only correct knowledge or instructions, and asks the team about the ones that touch policy |
-
-```bash
-npx skills add tam1r/agent-skills \
-  --skill adelante-agent-studio-analyst \
-  --skill cx-daily-review \
-  -g -y
-```
-
-## CX Director Review
-
-The `cx-director-review` skill prepares the decision brief for whoever runs customer
-experience. It builds on the Analyst skill and reads the CX Review Loop's log, including its
-weekly health lines.
-
-| Cadence | What it does |
-|---|---|
-| Weekly review (same run as the CX Review Loop) | Scorecard against the 4-week average, a table of handover themes, and each finding once under its owning team, safety first; quality and revenue monthly |
-| Quarterly review | Targets, capacity and staffing, segments compared, cost and value of support, and a one-page executive summary |
-
-It recommends and never changes the agent or any setting. Every number carries its period and
-says whether it is measured or estimated.
-
-```bash
-npx skills add tam1r/agent-skills \
-  --skill adelante-agent-studio-analyst \
-  --skill cx-director-review \
   -g -y
 ```
 

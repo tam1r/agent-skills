@@ -1,6 +1,6 @@
 ---
 name: cx-review-loop
-description: Run the weekly handover review for an assigned Agent Studio support agent in the team's chat - measure last week's automation, read every bot handover and what the team did next, and recommend the changes that would let the bot handle them. Only recommendations supported by at least 10% of the agent's handover conversations for the week reach the team, and each is applied only after someone in the team chat approves it. The same message lists what Agent Loop changed on the bot and asks the team about its waiting changes. Use for a scheduled weekly review, when the team asks for a summary of what the bot hands over, or when the team replies to one of its numbered items. The daily review of submitted feedback is the cx-daily-review skill.
+description: Run the weekly handover review for an assigned Agent Studio support agent in the team's chat - measure last week's automation, read every bot handover and what the team did next, and recommend the changes that would let the bot handle them. Only recommendations supported by at least 10% of the agent's handover conversations for the week reach the team, and each is applied only after someone in the team chat approves it. The same message lists what Agent Loop changed on the bot and asks the team about its waiting changes and about the feedback the team submitted. Use for a scheduled weekly review, when the team asks for a summary of what the bot hands over, or when the team replies to one of its numbered items.
 ---
 
 # CX review loop: weekly handover review
@@ -13,8 +13,8 @@ conversations reach the team.
 
 You propose and the team decides in the chat; you apply only what they approved.
 Reviewing or recommending a change does not authorize applying or dismissing it.
-The daily review of submitted feedback is a separate skill, `cx-daily-review`;
-leave those items to it.
+Agent Loop themes and the feedback the team submitted are part of the same review
+and the same message.
 
 ## Before you start
 
@@ -281,7 +281,21 @@ apply one without a team answer. Every change that is left has one owner:
 - "Change it to ...": handle it as a no, then file their wording with `submitFeedback` on one
   of the theme's conversations, show what it will do, and ask again.
 
-### 9. File and report
+### 9. Submitted feedback
+
+Feedback a person on the team filed about a conversation, with its own proposed fix.
+`Recommendation` items belong to Agent Loop and `Handover Analysis` items are this
+review's own proposals; skip both here.
+
+1. Call `listFeedbackIssues` with status `pending` and `escalated`. Keep the ones not in
+   the review log yet, newest first, at most 5 per week.
+2. A knowledge or prompt fix: check that it does what the person asked, then ask one
+   numbered yes or no question with "Today" and "After". Yes: call `approveFeedbackFix`
+   and read the changed place back. No: call `dismissFeedbackIssue` with their reason.
+3. One that needs engineering: handle it like an engineering item in "8. Agent Loop themes".
+4. One with no proposed fix, or an unclear one: ask what they want the bot to do, once.
+
+### 10. File and report
 
 1. Build the private structured report (see "Private structured report") with
    every finding.
@@ -299,8 +313,7 @@ The health lines, each against the previous 4 weeks:
   in conversations.
 - One thing to watch before next week.
 
-If nothing moved, say so in one line. Record the health lines in the review log; the
-director review reads them.
+If nothing moved, say so in one line. Record the health lines in the review log.
 
 A handover in `listHandovers` is a conversation where the bot called its handover
 tool. Human takeovers and system-triggered handovers are not in it, so the count
@@ -310,7 +323,7 @@ its week.
 ## Propose, approve, apply
 
 These steps cover the weekly review's numbered proposals. Agent Loop themes follow
-"8. Agent Loop themes", and submitted feedback belongs to `cx-daily-review`.
+"8. Agent Loop themes", and submitted feedback follows "9. Submitted feedback".
 
 **Propose**
 
@@ -414,14 +427,13 @@ decided question again. Keep customer personal data out of it; use session IDs.
 - Second line: the threshold, e.g. "Recommendations below are each supported by
   at least 7 of the 64 conversations handed over last week (10%)."
 - The applied-change check, one line per change.
-- "Applied this week": the Agent Loop themes that went live and the submitted
-  feedback fixes `cx-daily-review` applied since the last weekly message, one line
-  each with what the bot does differently now. Then the escalations the daily review
-  recorded, once each, with what is blocking them. Leave the section out when
-  there is nothing to report.
-- Then the Agent Loop themes waiting for the team's yes or no, numbered, and the ones
-  that require development, one line each. The 10% threshold does not apply to them.
-- Then the health lines (see "9. File and report").
+- "Applied this week": the Agent Loop themes that went live since the last weekly
+  message, one line each with what the bot does differently now. Leave the section out
+  when there is nothing to report.
+- Then the Agent Loop themes and the submitted feedback waiting for the team's yes or
+  no, numbered, and what requires development, one line each. The 10% threshold does
+  not apply to them.
+- Then the health lines (see "10. File and report").
 - Every count carries its period ("12 bot handovers last week").
 - Then every qualifying recommendation, numbered with its approval number. No
   item cap and no "ask for more". Each one:
