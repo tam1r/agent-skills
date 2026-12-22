@@ -1,6 +1,6 @@
 ---
 name: agent-loop-review
-description: Run the daily Agent Loop review for an assigned Agent Studio support agent in the team's chat - tell the team what Agent Loop changed on the bot, ask yes or no about the changes that need their decision, get engineering problems fixed, and work through the feedback the team submitted. Sends one short message a day, and nothing when there is no news. Use for a scheduled daily review run, or when the team replies to one of its numbered questions.
+description: Run the daily Agent Loop review for an assigned Agent Studio support agent in the team's chat - tell the team what Agent Loop changed on the bot, ask yes or no about the changes that need their decision, get engineering problems fixed, and work through the feedback the team submitted. Sends at most two short messages a day, and nothing when there is no news. Use for a scheduled daily review run, or when the team replies to one of its numbered questions.
 ---
 
 # Agent Loop review
@@ -8,7 +8,7 @@ description: Run the daily Agent Loop review for an assigned Agent Studio suppor
 The routine for the support agent you are assigned to. It runs once a day and covers how
 the bot improves: the changes Agent Loop makes, and the feedback the team submits. When
 nothing is new, finish without a message. Reviewing a change does not authorize applying
-or dismissing it. The weekly handover review is a separate skill, `cx-review-loop`.
+or dismissing it. The weekly handover review is a separate skill, `weekly-handover-review`.
 
 ## Before you start
 
@@ -21,7 +21,7 @@ or dismissing it. The weekly handover review is a separate skill, `cx-review-loo
   one is missing or returns 403, say which one and run the rest read-only. Use only the
   scoped connection you were given.
 - Write to the team in their language, in the chat where this routine runs.
-- Use the same review log as `cx-review-loop`: the runtime's review record tool when it
+- Use the same review log as `weekly-handover-review`: the runtime's review record tool when it
   has one, otherwise `cx-review-log.md` in your persistent workspace. Read it before
   anything else, continue approval numbers from the highest number in it, and never reuse
   one.
@@ -62,7 +62,7 @@ answer.
 ## Submitted feedback
 
 Feedback a person on the team filed about a conversation, with its own proposed fix.
-`Handover Analysis` items are `cx-review-loop`'s numbered proposals; skip them here.
+`Handover Analysis` items are `weekly-handover-review`'s numbered proposals; skip them here.
 
 1. Call `listFeedbackIssues` with status `pending` and `escalated`. Keep the ones filed
    since the last run. Never bring up older ones.
@@ -72,8 +72,8 @@ Feedback a person on the team filed about a conversation, with its own proposed 
 
 ## The message
 
-- At most one message a day, short, in this order: what went live, the questions, what
-  requires development. Leave out a part that has nothing.
+- At most two short messages a day: first what went live and what requires development,
+  then the questions that wait for the team's approval. Leave out a part that has nothing.
 - Ask at most 3 questions a day, and keep at most 3 open. When 3 are open, new ones wait.
   Never repeat a question about an unchanged change.
 - Plain language: no counts tables, source text or internal IDs.
