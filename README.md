@@ -75,7 +75,7 @@ builds on the Analyst skill and shares the review log with `cx-review-loop`.
 
 | Routine | What it does |
 |---|---|
-| Daily review | One short message: what Agent Loop changed on the bot, yes or no questions for the changes that need the team's decision (including fixes from the team's own feedback), and what requires development. Sends nothing when there is no news |
+| Daily review | One short message with what Agent Loop changed on the bot and what requires development, then each yes or no question as its own message, for the changes that need the team's decision (including fixes from the team's own feedback). Sends nothing when there is no news |
 
 ```bash
 npx skills add tam1r/agent-skills \

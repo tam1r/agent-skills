@@ -1,6 +1,6 @@
 ---
 name: agent-loop-review
-description: Run the daily Agent Loop review for an assigned Agent Studio support agent in the team's chat - tell the team what Agent Loop changed on the bot, ask yes or no about the changes that need their decision, get engineering problems fixed, and work through the feedback the team submitted. Sends one short message a day, and nothing when there is no news. Use for a scheduled daily review run, or when the team replies to one of its numbered questions.
+description: Run the daily Agent Loop review for an assigned Agent Studio support agent in the team's chat - tell the team what Agent Loop changed on the bot, ask yes or no about the changes that need their decision, get engineering problems fixed, and work through the feedback the team submitted. Sends the updates in one message and each question as its own message, and nothing when there is no news. Use for a scheduled daily review run, or when the team replies to one of its numbered questions.
 ---
 
 # Agent Loop review
@@ -72,8 +72,10 @@ Feedback a person on the team filed about a conversation, with its own proposed 
 
 ## The message
 
-- At most one message a day, short, in this order: what went live, the questions, what
-  requires development. Leave out a part that has nothing.
+- First, one short message with what went live and what requires development. Leave out a
+  part that has nothing, and skip the message when both are empty.
+- Then each question as its own message that can be understood alone: its number, the agent,
+  today, after, and how to answer yes or no.
 - Ask at most 3 questions a day, and keep at most 3 open. When 3 are open, new ones wait.
   Never repeat a question about an unchanged change.
 - Plain language: no counts tables, source text or internal IDs.
