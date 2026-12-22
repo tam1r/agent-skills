@@ -49,9 +49,9 @@ live configuration again to make sure the change stuck.
 | Audit your agent | Finds contradictions across prompt, knowledge, and available assigned-tool contracts |
 | Report outcomes | Analyzes support volume, handovers, resolution patterns, and attributed revenue |
 
-## CX Review Loop
+## Weekly Handover Review
 
-The `cx-review-loop` skill runs the weekly handover review for one support agent in your team's
+The `weekly-handover-review` skill runs the weekly handover review for one support agent in your team's
 chat. It builds on the Analyst skill.
 
 | Routine | What it does |
@@ -64,18 +64,18 @@ until someone in the team chat approves it, and each applied change is read back
 ```bash
 npx skills add tam1r/agent-skills \
   --skill adelante-agent-studio-analyst \
-  --skill cx-review-loop \
+  --skill weekly-handover-review \
   -g -y
 ```
 
 ## Agent Loop Review
 
 The `agent-loop-review` skill runs the daily review for one support agent in your team's chat. It
-builds on the Analyst skill and shares the review log with `cx-review-loop`.
+builds on the Analyst skill and shares the review log with `weekly-handover-review`.
 
 | Routine | What it does |
 |---|---|
-| Daily review | One short message: what Agent Loop changed on the bot, yes or no questions for the changes that need the team's decision (including fixes from the team's own feedback), and what requires development. Sends nothing when there is no news |
+| Daily review | At most two short messages: first what Agent Loop changed on the bot and what requires development, then yes or no questions for the changes that need the team's decision (including fixes from the team's own feedback). Sends nothing when there is no news |
 
 ```bash
 npx skills add tam1r/agent-skills \
@@ -87,12 +87,12 @@ npx skills add tam1r/agent-skills \
 ## CX Director Review
 
 The `cx-director-review` skill prepares the decision brief for whoever runs customer
-experience. It builds on the Analyst skill and reads the CX Review Loop's log, including its
+experience. It builds on the Analyst skill and reads the Weekly Handover Review's log, including its
 weekly health lines.
 
 | Cadence | What it does |
 |---|---|
-| Weekly review (same run as the CX Review Loop) | Scorecard against the 4-week average, a table of handover themes, and each finding once under its owning team, safety first; quality and revenue monthly |
+| Weekly review (same run as the Weekly Handover Review) | Scorecard against the 4-week average, a table of handover themes, and each finding once under its owning team, safety first; quality and revenue monthly |
 | Quarterly review | Targets, capacity and staffing, segments compared, cost and value of support, and a one-page executive summary |
 
 It recommends and never changes the agent or any setting. Every number carries its period and

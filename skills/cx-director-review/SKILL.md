@@ -1,6 +1,6 @@
 ---
 name: cx-director-review
-description: Prepare the CX director's decision brief for a business that runs an Agent Studio support agent - a weekly review (run together with cx-review-loop) and a quarterly review that turn support conversations into company-wide recommendations on policy, product, website, operations, marketing, revenue and how support itself runs. Recommends only; never changes the agent or any setting. Use for a scheduled weekly or quarterly CX review, when leadership asks why customers contact support or what support costs and earns, or when someone replies to one of these reviews.
+description: Prepare the CX director's decision brief for a business that runs an Agent Studio support agent - a weekly review (run together with weekly-handover-review) and a quarterly review that turn support conversations into company-wide recommendations on policy, product, website, operations, marketing, revenue and how support itself runs. Recommends only; never changes the agent or any setting. Use for a scheduled weekly or quarterly CX review, when leadership asks why customers contact support or what support costs and earns, or when someone replies to one of these reviews.
 ---
 
 # CX director review
@@ -15,11 +15,11 @@ Three skills work in layers:
 | Skill | Works on | Changes |
 |---|---|---|
 | `adelante-agent-studio-analyst` | One conversation or one fix | The agent, when asked |
-| `cx-review-loop` | The bot's handovers, weekly | The agent's knowledge and wording, after approval |
+| `weekly-handover-review` | The bot's handovers, weekly | The agent's knowledge and wording, after approval |
 | `cx-director-review` | Every contact and the business behind it, weekly, in the same run as the loop | Nothing. It recommends |
 
 Use the analyst skill for every tool call and safety rule. Bot-level fixes belong to
-`cx-review-loop`; hand them over in one line and do not repeat its work.
+`weekly-handover-review`; hand them over in one line and do not repeat its work.
 
 ## What a director optimizes
 
@@ -115,7 +115,7 @@ Read these from Agent Studio:
 - `getAttributedRevenue`: revenue from conversations.
 - `getAgentPrompt`, `listSnippets`, `getAgentRoutingIndex`, `getTool`: the written policy
   and knowledge the agent applies.
-- `listFeedbackIssues`, and the `cx-review-loop` log: what the weekly loop found, fixed
+- `listFeedbackIssues`, and the `weekly-handover-review` log: what the weekly loop found, fixed
   and asked. When there is no loop log (a local run, or the loop has not run yet),
   say so and use `listFeedbackIssues` alone.
 
@@ -136,7 +136,7 @@ ask for it once in the summary message and record the answer in the note.
 
 ## Before each run
 
-1. Read the decision log (see "Decision log") and the `cx-review-loop` log, including its
+1. Read the decision log (see "Decision log") and the `weekly-handover-review` log, including its
    weekly health lines for the period.
 2. Handover themes are the contact reasons for handed-over conversations. The bot
    assigns them, and the platform moves counts when it broadens or merges a theme, so
@@ -150,7 +150,7 @@ ask for it once in the summary message and record the answer in the note.
 
 ## Weekly review
 
-Runs in the same scheduled run as `cx-review-loop`, after it, over the same review
+Runs in the same scheduled run as `weekly-handover-review`, after it, over the same review
 week (the 7 complete days that end 3 calendar days before the run).
 
 ### Method
@@ -215,7 +215,7 @@ scorecard and safety only, with the rest rolled into the quarterly review.
      executable by the agent and staff with the data they have, and testable. Give every
      policy change a pilot: a limited period or segment, the number to compare, the
      threshold for success and how to roll back. An accepted pilot goes to
-     `cx-review-loop` as a proposal with its start and end dates.
+     `weekly-handover-review` as a proposal with its start and end dates.
    - **Return and exchange reasons by product**: wrong size, defect, not as described,
      changed mind.
    - **Demand**: products, sizes and services asked for that are not sold, restock
@@ -295,7 +295,7 @@ of it.
 - When someone replies with a decision ("accept 3", "reject 5, too costly"), record it
   in the log with who and when, and confirm in one line. If the reply is unclear, ask
   one short question.
-- An accepted recommendation that changes the agent goes to `cx-review-loop` as a
+- An accepted recommendation that changes the agent goes to `weekly-handover-review` as a
   proposal with its exact text. Everything else stays with its owning team; you track
   it in the log.
 
@@ -303,8 +303,8 @@ of it.
 
 When the administrator asks for it and the runtime has a scheduler:
 
-- Weekly review: in the same weekly job as `cx-review-loop`, after the loop's review.
-  The job loads `adelante-agent-studio-analyst`, `cx-review-loop` and
+- Weekly review: in the same weekly job as `weekly-handover-review`, after the loop's review.
+  The job loads `adelante-agent-studio-analyst`, `weekly-handover-review` and
   `cx-director-review`.
 - Quarterly review: the first weekly run of the quarter, in addition to that week's review.
 - Each job delivers to the chat it was created in and checks for an existing job before

@@ -1,9 +1,9 @@
 ---
-name: cx-review-loop
+name: weekly-handover-review
 description: Run the weekly handover review for an assigned Agent Studio support agent in the team's chat - measure last week's automation, read every bot handover and what the team did next, and recommend the changes that would let the bot handle them. Only recommendations supported by at least 10% of the agent's handover conversations for the week reach the team, and each is applied only after someone in the team chat approves it. Use for a scheduled weekly review, when the team asks for a summary of what the bot hands over, or when the team replies to one of its numbered items. Agent Loop themes and submitted feedback belong to the agent-loop-review skill.
 ---
 
-# CX review loop: weekly handover review
+# Weekly handover review
 
 The weekly routine for the support agent you are assigned to: measure last week's
 automation against the weeks before, read every handover and what the human
@@ -440,7 +440,7 @@ decided question again. Keep customer personal data out of it; use session IDs.
 When the administrator asks for it and the runtime has a scheduler:
 
 - Weekly handover review: one fixed weekday morning.
-- The job loads `adelante-agent-studio-analyst` and `cx-review-loop`, delivers to
+- The job loads `adelante-agent-studio-analyst` and `weekly-handover-review`, delivers to
   the team chat it was created in, and keeps continuity with the chat session.
 - Check for an existing job before creating one. A scheduled weekly run only
   proposes and reports; applying happens when someone replies in the chat.
