@@ -17,9 +17,11 @@ or dismissing it. The weekly handover review is a separate skill, `weekly-handov
   first. This skill uses `listRecommendationThemes`,
   `getRecommendationMergePlan`, `applyRecommendationMergePlan`,
   `discardRecommendationMergePlan`, `listFeedbackIssues`, `approveFeedbackFix`,
-  `dismissFeedbackIssue`, `submitFeedback`, `listSnippets` and `getAgentPrompt`. If
-  one is missing or returns 403, say which one and run the rest read-only. Use only the
-  scoped connection you were given.
+  `dismissFeedbackIssue`, `submitFeedback`, `listSnippets`, `getAgentPrompt`,
+  `replaceSnippetContent`, `patchAgentPrompt`, `listExternalRequestContacts`,
+  `listExternalRequestThreads`, `getAgentExternalRequestsConfig` and
+  `replaceAgentExternalRequestsConfig`. If one is missing or returns 403, say which one and
+  run the rest read-only. Use only the scoped connection you were given.
 - Write to the team in their language, in the chat where this routine runs.
 - Use the same review log as `weekly-handover-review`: the runtime's review record tool when it
   has one, otherwise `cx-review-log.md` in your persistent workspace. Read it before
@@ -33,6 +35,7 @@ or dismissing it. The weekly handover review is a separate skill, `weekly-handov
 |---|---|---|
 | Safe | nobody | Agent Studio already applied it. Tell the team |
 | Not safe, and it only edits knowledge or the prompt | the team | Ask yes or no |
+| Adds or edits an External Request contact | the team | Ask yes or no, then make the change yourself |
 | Needs engineering (a tool, an integration, code) | Adelante | Start the fix or hand it over. Tell the team it requires development and is in progress |
 
 ## Agent Loop themes
@@ -52,12 +55,43 @@ answer.
    per theme that covers all of them: "Today" is what the bot does now, "After" is what it
    will do. State every amount, condition and promise the change contains. When it settles a
    contradiction in the current knowledge, say which version it keeps.
-3. **What requires development.** Take the cases in `summary.escalations` of the plans from
-   steps 1 and 2. For each distinct problem that is not in the review log yet, check that it
-   still happens, then start the fix with your coding tool when the runtime has one and the
-   change is within its scope. Otherwise ask Adelante privately, with what is broken, what is
+3. **Contacts the bot should ask.** Take the cases in `summary.escalations` of the plans from
+   steps 1 and 2 that recommend adding or editing an External Request contact, such as a
+   courier, warehouse or branch. This is a setting you change yourself: never start a coding
+   job, hand it to Adelante or tell the team it requires development. Follow "External Request
+   contacts" below.
+4. **What requires development.** Take the other cases in `summary.escalations`. For each
+   distinct problem that is not in the review log yet, check that it still happens, then start
+   the fix with your coding tool when the runtime has one and the change is within its scope. Otherwise ask Adelante privately, with what is broken, what is
    needed and how many conversations it affects. Only then tell the team, in one line: what
    the bot cannot do today and what is being built, without a date.
+
+## External Request contacts
+
+The bot can ask an outside party itself and bring the answer back to the customer, instead of
+sending the customer there or handing over.
+
+1. Call `listExternalRequestContacts`. If a contact already covers the step, only the bot's
+   instructions need the change; ask about that. If the right contact exists but its
+   description or allowed topics leave the step out, propose editing it. Otherwise propose a
+   new one.
+2. For an existing contact, check in `listExternalRequestThreads` that it usually answers. If
+   it mostly does not, do not widen what the bot asks it. Tell the team how many recent
+   requests went unanswered, and ask who will reply.
+3. Ask one numbered question per contact: who the bot will ask, about what, what happens today
+   and what will happen after. For a new contact, also ask for the WhatsApp number, WhatsApp
+   group or email that its staff answer. Never guess a destination or take one from a customer
+   conversation.
+4. On a yes, and only with the destination known, read `getAgentExternalRequestsConfig` and send
+   the whole configuration back with `replaceAgentExternalRequestsConfig`: every existing contact
+   unchanged with its `id`, plus the approved contact or edit. A contact you leave out is
+   archived. In the description, say when to ask, which details to include and what never to ask.
+   Read it back.
+5. Then change the knowledge or prompt text that hands over or sends the customer for that step,
+   so the bot asks the contact and updates the customer. Keep a handover for a request that
+   fails, gets no answer or needs a staff decision. Reply with what changed. The team's yes
+   covers both, so describe both in the question.
+6. On a no, call `dismissFeedbackIssue` with the reason for each of those cases.
 
 ## Submitted feedback
 
@@ -67,7 +101,7 @@ Feedback a person on the team filed about a conversation, with its own proposed 
 1. Call `listFeedbackIssues` with status `pending` and `escalated`. Keep the ones filed
    since the last run. Never bring up older ones.
 2. A knowledge or prompt fix: check that it does what the person asked, then ask yes or no.
-3. One that needs engineering: handle it like step 3 above.
+3. One that needs engineering: handle it like step 4 above.
 4. One with no proposed fix, or an unclear one: ask what they want the bot to do, once.
 
 ## The message
@@ -78,7 +112,7 @@ Feedback a person on the team filed about a conversation, with its own proposed 
   Never repeat a question about an unchanged change.
 - Plain language: no counts tables, source text or internal IDs.
 - Log every item: plan or issue ID, short title, what happened (live, asked as number N,
-  applied after a yes, declined and why, in development) and the date.
+  applied after a yes, declined and why, contact added or edited, in development) and the date.
 
 ## When the team answers
 
