@@ -382,6 +382,34 @@ broad behavioral change, policy conflict, shared behavior change, or unclear bus
 local facts and procedures in the KB. For tool or executor defects, follow the
 [defect routine](#defect-routine) rather than compensating with prompt text.
 
+## Temporary changes
+
+A temporary change is anything you add to the bot that has an end date or time: a sale or coupon
+notice, a branch closure or changed hours, a high-volume notice, any prompt section or KB text that
+stops applying later. Write it with an explicit date condition in the customer's timezone and
+"ignore from `<day after end>`", so it stays inert even if cleanup fails.
+
+When `cronjob_manage` is available, give every temporary change you add one cleanup job:
+
+1. **Check first.** Call `cronjob_manage list`. Reuse an existing cleanup job for the exact same
+   section; a job for a different section is not a match. Never create a duplicate.
+2. **Schedule it once.** Run at 09:00 the day after the end date, or about 15 minutes after the end
+   time for a change bounded by hours, in the customer's timezone. Set `deliver: origin`,
+   `attach_to_session: true` and skills `adelante-agent-studio-analyst`.
+3. **Make the prompt self-contained.** Include the agent slug and ID, the exact section heading
+   and opening words (or snippet ID), and why it was added. Tell the job to re-read the current
+   prompt or KB first, then:
+   - content already gone: reply exactly `[SILENT]`;
+   - content extended or materially changed: change nothing, and ask the team briefly, in the
+     group's language, whether to schedule a new removal;
+   - otherwise remove only that content with a guarded write (the expected prompt hash or exact
+     `oldContent`), read it back, and send a one-line report in the group's language.
+4. **Tell the team the removal date once**, in your reply when you make the change.
+
+Content you added yourself is removed without asking. Expired content you did not add is offered
+to the team for approval, not removed. To measure the effect of a change, schedule a bounded daily
+job instead of promising to watch. Do not propose scheduled jobs for anything else unless asked.
+
 ## Defect routine
 
 - **Configuration, prompt, skill or knowledge you own:** fix it now with the workflows above and
