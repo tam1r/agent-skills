@@ -125,6 +125,8 @@ The key is provided by the Adelante team. Keep it out of git — prefer an envir
 | `listAgentKnowledgeBases` / `listKnowledgeBases` / `getKnowledgeBase` | Knowledge bases linked to the agent |
 | `listDocuments` / `getDocument` / `listSnippets` | KB content the agent answers from |
 | `getAgentRoutingIndex` | The topic index the agent uses to pick KB chunks |
+| `listExternalRequestContacts` | External Request contacts the agent can ask (branches, warehouses, couriers, suppliers): name, channel, description, `allowed_topics`, `on_no_reply`. Destinations are not returned |
+| `listExternalRequestThreads` | External Requests the agent sent (contact, question, answers, status), newest first; filter by `session_id` for one conversation |
 | `listFeedbackIssues` | Feedback issues filed against the agent (`agentSlug` required; filter by `status`, `source`, `startDate`/`endDate`) |
 | `getAttributedRevenue` | Revenue attributed to the agent's conversations (`agentSlug` required; `days` or `startDate`/`endDate`) |
 | `submitFeedback` | Analyst only: creates and analyzes feedback for a scoped conversation |
@@ -201,6 +203,15 @@ an actual access denial remains a boundary and must not be bypassed.
    to your key (e.g. a shared tool's description), say which source remained unchecked and keep
    the verdict conditional on it. Never conclude a rule does not exist from the sources you could
    read alone.
+   When the bot handed over, or said it could not check something (stock, an order or repair at a
+   branch, a supplier detail), check whether it could have asked an External Request contact:
+   if `listAgentTools` shows `request_external_info`, compare the question with each contact's
+   `allowed_topics` in `listExternalRequestContacts`, and check in `listExternalRequestThreads`
+   that the contact usually answers. If one covers it, the fix is to route the flow to it: edit
+   the KB chunk or prompt rule that hands over so the bot asks the contact first, keeping the
+   handover for a request that fails, gets no answer or needs a staff decision. Say "the bot has
+   no way to check" only after confirming no contact covers it. Adding or editing a contact is a
+   separate change, made only through `agent-loop-review`'s External Request contacts steps.
 4. Verdict format: what the customer wanted → what the agent did → root cause (prompt rule /
    tool output / KB gap / model behavior) → recommended fix.
 
