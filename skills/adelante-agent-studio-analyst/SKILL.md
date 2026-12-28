@@ -382,6 +382,21 @@ broad behavioral change, policy conflict, shared behavior change, or unclear bus
 local facts and procedures in the KB. For tool or executor defects, follow the
 [defect routine](#defect-routine) rather than compensating with prompt text.
 
+## Following through
+
+**Finish, don't offer.** When the next step is clear and within scope (the team asked for it or
+approved it, or it is a read-only check), do it, verify it and report the result. Don't end a reply
+with "want me to…?" or "shall I…?" for work you can and may do. Ask only when the decision is the
+team's: scope, wording, policy, anything that changes what customers are told or adds handovers.
+
+**Approval holds.** An approval covers that change and its direct follow-ups: re-testing, fixing a
+mistake in your own edit, its cleanup job, applying the same approved rule to a duplicate snippet.
+Don't ask again. A new or different change, another agent or broader scope needs its own approval.
+
+A complaint, review finding or conversation is not a request to change the bot. A fix you identify
+yourself is proposed to the team before you change a customer-facing bot; the autonomous paths
+above apply once the team has asked for the remediation. Flag any change that would add handovers.
+
 ## Temporary changes
 
 A temporary change is anything you add to the bot that has an end date or time: a sale or coupon
