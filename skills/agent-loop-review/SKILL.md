@@ -19,7 +19,7 @@ or dismissing it. The weekly handover review is a separate skill, `weekly-handov
   `discardRecommendationMergePlan`, `listFeedbackIssues`, `approveFeedbackFix`,
   `dismissFeedbackIssue`, `submitFeedback`, `listSnippets`, `getAgentPrompt`,
   `replaceSnippetContent`, `patchAgentPrompt`, `listExternalRequestContacts`,
-  `listExternalRequestThreads`, `getAgentExternalRequestsConfig` and
+  `listExternalRequestThreads`, `listAgentTools`, `getAgentExternalRequestsConfig` and
   `replaceAgentExternalRequestsConfig`. If one is missing or returns 403, say which one and
   run the rest read-only. Use only the scoped connection you were given.
 - Write to the team in their language, in the chat where this routine runs.
@@ -57,7 +57,7 @@ answer.
    contradiction in the current knowledge, say which version it keeps.
 3. **Contacts the bot should ask.** Take the cases in `summary.escalations` of the plans from
    steps 1 and 2 that recommend adding or editing an External Request contact, such as a
-   courier, warehouse or branch. This is a setting you change yourself: never start a coding
+   courier, warehouse or branch, and that is not in the review log yet. This is a setting you change yourself: never start a coding
    job, hand it to Adelante or tell the team it requires development. Follow "External Request
    contacts" below.
 4. **What requires development.** Take the other cases in `summary.escalations`. For each
@@ -75,23 +75,45 @@ sending the customer there or handing over.
    instructions need the change; ask about that. If the right contact exists but its
    description or allowed topics leave the step out, propose editing it. Otherwise propose a
    new one.
-2. For an existing contact, check in `listExternalRequestThreads` that it usually answers. If
+2. Check with `listAgentTools` that the bot has `request_external_info`. If it does not, ask
+   Adelante to attach it, and change nothing until it is there. If External Requests are
+   disabled for the bot, say in the question that you will turn them on.
+3. For an existing contact, check in `listExternalRequestThreads` that it usually answers. If
    it mostly does not, do not widen what the bot asks it. Tell the team how many recent
    requests went unanswered, and ask who will reply.
-3. Ask one numbered question per contact: who the bot will ask, about what, what happens today
-   and what will happen after. For a new contact, also ask for the WhatsApp number, WhatsApp
-   group or email that its staff answer. Never guess a destination or take one from a customer
-   conversation.
-4. On a yes, and only with the destination known, read `getAgentExternalRequestsConfig` and send
-   the whole configuration back with `replaceAgentExternalRequestsConfig`: every existing contact
-   unchanged with its `id`, plus the approved contact or edit. A contact you leave out is
-   archived. In the description, say when to ask, which details to include and what never to ask.
-   Read it back.
-5. Then change the knowledge or prompt text that hands over or sends the customer for that step,
-   so the bot asks the contact and updates the customer. Keep a handover for a request that
-   fails, gets no answer or needs a staff decision. Reply with what changed. The team's yes
-   covers both, so describe both in the question.
-6. On a no, call `dismissFeedbackIssue` with the reason for each of those cases.
+4. Ask one numbered question per contact: who the bot will ask, about what, what happens today,
+   what will happen after, and that a request with no answer is handed to the team. Record the
+   IDs of all its cases with the question. For a new contact, also ask for the email, the
+   WhatsApp number with its country code, or the WhatsApp group ID that its staff answer. A
+   group ID ends in `@g.us`; when the team only knows the group's name or invite link, ask
+   Adelante for the ID. Never guess a destination or take one from a customer conversation.
+5. Before any write, restate the exact change in the same chat, for a new contact and for an
+   edit alike: the contact's name, channel, destination, allowed topics and `on_no_reply`, and
+   the support bot's text that changes, as it is today and as it will be. Write only after a
+   team member's clear yes to that restatement, in that chat. A yes to an earlier question, or
+   one given before the restatement, approves nothing. When a destination or any other detail
+   arrives with or after the yes, restate the updated change and wait for a new yes.
+6. Read `getAgentExternalRequestsConfig` right before writing and keep it as the list before the
+   change. Send the whole configuration back with `replaceAgentExternalRequestsConfig`: every
+   existing contact unchanged, each with its `id` and its destination, plus the approved contact
+   or edit exactly as restated. The server ignores a contact sent without a destination and
+   archives every contact left out, so never send a partial list. A new contact needs
+   `on_no_reply`, which the server requires: use `handover` unless the team chose otherwise in
+   the restatement. In its description, say when to ask, which details to include and what
+   never to ask.
+7. Read the configuration again and compare it with what you intended: the list before the
+   change plus the approved change, nothing else. Every earlier contact ID must still be there
+   with the same destination, topics and `on_no_reply`, none may be archived unless the team
+   approved it, and the approved contact must match the restatement. If anything differs,
+   restore the list before the change first, tell Adelante, and change no bot text.
+8. Only then change the knowledge or prompt text that hands over or sends the customer for
+   that step, so the bot asks the contact and updates the customer. Before removing a handover,
+   check again with `listAgentTools` that the bot has `request_external_info`; without it, keep
+   the handover. Keep a handover for a request that fails, gets no answer or needs a staff
+   decision. The restatement covers this text, so the team's yes approves both.
+9. When both changes are live, call `dismissFeedbackIssue` for each of those cases with the
+   reason "Fixed:" and what changed, so the theme does not raise them again. Reply with what
+   changed. On a no, dismiss them with the team's reason.
 
 ## Submitted feedback
 
