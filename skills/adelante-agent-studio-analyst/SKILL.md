@@ -402,24 +402,33 @@ propose anything broader to the team first. Flag any change that would add hando
 A temporary change is anything you add to the bot that has an end date or time: a sale or coupon
 notice, a branch closure or changed hours, a high-volume notice, any prompt section or KB text that
 stops applying later. Write it with an explicit date condition in the customer's timezone and
-"ignore from `<day after end>`", so it stays inert even if cleanup fails.
+"ignore from `<day after end>`", so it stays inert even if cleanup fails. If the end date is
+ambiguous ("until 3/1"), ask whether that day is included before writing or scheduling anything.
 
-When `cronjob_manage` is available, give every temporary change you add one cleanup job:
+When `cronjob_manage` is available, give every temporary change you add its cleanup, in the
+customer's timezone:
 
-1. **Check first.** Call `cronjob_manage list`. Reuse an existing cleanup job for the exact same
+1. **Check first.** Call `cronjob_manage list`. Reuse existing cleanup jobs for the exact same
    section; a job for a different section is not a match. Never create a duplicate.
-2. **Schedule it once.** Run at 09:00 the day after the end date, or about 15 minutes after the end
-   time for a change bounded by hours, in the customer's timezone. Set `deliver: origin`,
-   `attach_to_session: true` and skills `adelante-agent-studio-analyst`.
-3. **Make the prompt self-contained.** Include the agent slug and ID, the exact section heading
-   and opening words (or snippet ID), and why it was added. Tell the job to re-read the current
-   prompt or KB first, then:
-   - content already gone: reply exactly `[SILENT]`;
-   - content extended or materially changed: change nothing, and ask the team briefly, in the
-     group's language, whether to schedule a new removal;
-   - otherwise remove only that content with a guarded write (the expected prompt hash or exact
-     `oldContent`), read it back, and send a one-line report in the group's language.
-4. **Tell the team the removal date once**, in your reply when you make the change.
+2. **Pick the removal time.** A change valid through a day is removed at 00:05 the next day; a
+   change that ends at a time is removed 5 minutes after it.
+3. **Schedule one-time jobs.** Set `deliver: origin`, `attach_to_session: true` and skills
+   `adelante-agent-studio-analyst` on each. If the removal time is between 08:00 and 21:00,
+   create one job that removes and reports. Otherwise create two jobs now: a removal job at the
+   removal time that never messages the team, and a report job at the next 09:00.
+4. **Make each prompt self-contained.** Include the agent slug and ID, the exact section heading
+   and opening words (or snippet ID), and why it was added. Each job re-reads the current prompt
+   or KB first, then:
+   - content still there unchanged: remove only that content with a guarded write (the expected
+     prompt hash or exact `oldContent`) and read it back;
+   - content extended or materially changed: change nothing;
+   - content already gone: change nothing.
+
+   The removal job outside 08:00–21:00 always replies exactly `[SILENT]`. The single daytime job
+   and the 09:00 report job send one line in the group's language: that the content was removed,
+   or, if it was extended or changed, a brief question whether to schedule a new removal. The
+   single daytime job replies `[SILENT]` when the content was already gone.
+5. **Tell the team the removal date once**, in your reply when you make the change.
 
 Content you added yourself is removed without asking. Expired content you did not add is offered
 to the team for approval, not removed. To measure the effect of a change, schedule a bounded daily
