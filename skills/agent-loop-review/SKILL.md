@@ -87,21 +87,31 @@ sending the customer there or handing over.
    WhatsApp number with its country code, or the WhatsApp group ID that its staff answer. A
    group ID ends in `@g.us`; when the team only knows the group's name or invite link, ask
    Adelante for the ID. Never guess a destination or take one from a customer conversation.
-5. Act on a clear yes, and only with the destination known. Repeat the destination in your
-   reply. Read `getAgentExternalRequestsConfig` right before writing, then send the whole
-   configuration back with `replaceAgentExternalRequestsConfig`: every existing contact
-   unchanged with its `id` and destination, plus the approved contact or edit. A contact you
-   leave out, or send without its destination, is archived. Give a new contact
-   `on_no_reply: handover` unless the team chose otherwise. In its description, say when to
-   ask, which details to include and what never to ask.
-6. Read the configuration again. Every earlier contact ID must still be there with the same
-   destination, next to the approved change. If one is missing, restore it before anything
-   else and tell Adelante.
-7. Then change the knowledge or prompt text that hands over or sends the customer for that step,
-   so the bot asks the contact and updates the customer. Keep a handover for a request that
-   fails, gets no answer or needs a staff decision. The team's yes covers this too, so describe
-   it in the question.
-8. When both changes are live, call `dismissFeedbackIssue` for each of those cases with the
+5. Before any write, restate the exact change in the same chat, for a new contact and for an
+   edit alike: the contact's name, channel, destination, allowed topics and `on_no_reply`, and
+   the support bot's text that changes, as it is today and as it will be. Write only after a
+   team member's clear yes to that restatement, in that chat. A yes to an earlier question, or
+   one given before the restatement, approves nothing. When a destination or any other detail
+   arrives with or after the yes, restate the updated change and wait for a new yes.
+6. Read `getAgentExternalRequestsConfig` right before writing and keep it as the list before the
+   change. Send the whole configuration back with `replaceAgentExternalRequestsConfig`: every
+   existing contact unchanged, each with its `id` and its destination, plus the approved contact
+   or edit exactly as restated. The server ignores a contact sent without a destination and
+   archives every contact left out, so never send a partial list. A new contact needs
+   `on_no_reply`, which the server requires: use `handover` unless the team chose otherwise in
+   the restatement. In its description, say when to ask, which details to include and what
+   never to ask.
+7. Read the configuration again and compare it with what you intended: the list before the
+   change plus the approved change, nothing else. Every earlier contact ID must still be there
+   with the same destination, topics and `on_no_reply`, none may be archived unless the team
+   approved it, and the approved contact must match the restatement. If anything differs,
+   restore the list before the change first, tell Adelante, and change no bot text.
+8. Only then change the knowledge or prompt text that hands over or sends the customer for
+   that step, so the bot asks the contact and updates the customer. Before removing a handover,
+   check again with `listAgentTools` that the bot has `request_external_info`; without it, keep
+   the handover. Keep a handover for a request that fails, gets no answer or needs a staff
+   decision. The restatement covers this text, so the team's yes approves both.
+9. When both changes are live, call `dismissFeedbackIssue` for each of those cases with the
    reason "Fixed:" and what changed, so the theme does not raise them again. Reply with what
    changed. On a no, dismiss them with the team's reason.
 
