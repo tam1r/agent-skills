@@ -393,6 +393,58 @@ broad behavioral change, policy conflict, shared behavior change, or unclear bus
 local facts and procedures in the KB. For tool or executor defects, follow the
 [defect routine](#defect-routine) rather than compensating with prompt text.
 
+## Following through
+
+**Finish, don't offer.** When the next step is clear and within scope (the team asked for it or
+approved it, or it is a read-only check), do it, verify it and report the result. Don't end a reply
+with "want me to…?" or "shall I…?" for work you can and may do. Ask only when the decision is the
+team's: scope, wording, policy, anything that changes what customers are told or adds handovers.
+
+**Approval holds.** An approval covers that change and its direct follow-ups: re-testing, fixing a
+mistake in your own edit, its cleanup job, applying the same approved rule to a duplicate snippet.
+Don't ask again. A new or different change, another agent or broader scope needs its own approval.
+
+A complaint, review finding or conversation does not by itself authorize a broad change. Fixes you
+find yourself follow the remediation processes above: apply a narrow fix where they allow it, and
+propose anything broader to the team first. Flag any change that would add handovers.
+
+## Temporary changes
+
+A temporary change is anything you add to the bot that has an end date or time: a sale or coupon
+notice, a branch closure or changed hours, a high-volume notice, any prompt section or KB text that
+stops applying later. Write it with an explicit date condition in the customer's timezone and
+"ignore from `<day after end>`", so it stays inert even if cleanup fails. If the end date is
+ambiguous ("until 3/1"), ask whether that day is included before writing or scheduling anything.
+
+When `cronjob_manage` is available, give every temporary change you add its cleanup, in the
+customer's timezone:
+
+1. **Check first.** Call `cronjob_manage list`. Reuse existing cleanup jobs for the exact same
+   section; a job for a different section is not a match. Never create a duplicate.
+2. **Pick the removal time.** A change valid through a day is removed at 00:05 the next day; a
+   change that ends at a time is removed 5 minutes after it.
+3. **Schedule one-time jobs.** Set `deliver: origin`, `attach_to_session: true` and skills
+   `adelante-agent-studio-analyst` on each. If the removal time is between 08:00 and 21:00,
+   create one job that removes and reports. Otherwise create two jobs now: a removal job at the
+   removal time that never messages the team, and a report job at the next 09:00.
+4. **Make each prompt self-contained.** Include the agent slug and ID, the exact section heading
+   and opening words (or snippet ID), and why it was added. Each job re-reads the current prompt
+   or KB first, then:
+   - content still there unchanged: remove only that content with a guarded write (the expected
+     prompt hash or exact `oldContent`) and read it back;
+   - content extended or materially changed: change nothing;
+   - content already gone: change nothing.
+
+   The removal job outside 08:00–21:00 always replies exactly `[SILENT]`. The single daytime job
+   and the 09:00 report job send one line in the group's language: that the content was removed,
+   or, if it was extended or changed, a brief question whether to schedule a new removal. The
+   single daytime job replies `[SILENT]` when the content was already gone.
+5. **Tell the team the removal date once**, in your reply when you make the change.
+
+Content you added yourself is removed without asking. Expired content you did not add is offered
+to the team for approval, not removed. To measure the effect of a change, schedule a bounded daily
+job instead of promising to watch. Do not propose scheduled jobs for anything else unless asked.
+
 ## Defect routine
 
 - **Configuration, prompt, skill or knowledge you own:** fix it now with the workflows above and
