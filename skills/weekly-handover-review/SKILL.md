@@ -23,7 +23,8 @@ Agent Loop themes and submitted feedback belong to a separate skill,
   live tool list first. This skill uses `getConversationAnalytics`, `getAgentStats`,
   `listConversationAnalyticsDrilldown`, `listHandovers`, `getConversation`,
   `getOperatorThread`, `getAgentPrompt`, `listAgentKnowledgeBases`,
-  `listDocuments`, `listSnippets`, `getTool`, `listFeedbackIssues`,
+  `listDocuments`, `listSnippets`, `getTool`, `listAgentTools`,
+  `listExternalRequestContacts`, `listExternalRequestThreads`, `listFeedbackIssues`,
   `submitFeedback`, `approveFeedbackFix` and `dismissFeedbackIssue`. If one is
   missing or returns
   403, say which one and run the rest read-only. Use only the scoped connection
@@ -174,10 +175,11 @@ this agent's handover set for this week.
 | Missing information | Reply only | Fix: a knowledge addition holding the answer the team gave. First search the knowledge for it (`listAgentKnowledgeBases`, then `listDocuments` per knowledge base, then `listSnippets` per document): if the fact is already there, the problem is retrieval or a contradiction, not a missing fact, and the fix corrects that entry. |
 | Bot-caused | any | Fix: the smallest wording change to the prompt or knowledge entry involved, written as what the bot should do ("answer the fit question from both product pages"). |
 | Two sources disagree | any | Fix: one wording that removes the conflict. Prompt, knowledge entries and tool descriptions (`getTool`) can each disagree with the others, and two knowledge entries can disagree with each other. If the conversations do not show which is correct, it is a policy question instead. |
+| Rule or missing check, and a configured External Request contact covers the question (`allowed_topics` in `listExternalRequestContacts`) and usually answers (`listExternalRequestThreads`) | Asked the branch, warehouse or supplier, or replied after checking | Fix: route the flow to that contact. Edit the knowledge entry or rule that hands over so the bot asks the contact first, keeping the handover for a request that fails, gets no answer or needs a staff decision. Not a wording change. |
 | Rule | Reply only | Policy question: keep the rule, or let the bot answer with the text the team used? Give your recommendation. |
 | Rule | Action or judgment | Nothing to change. Count it. |
 | Customer asked, at the start | any | Nothing to change. Count it. |
-| Missing tool | any | Technical gap: a tool for Adelante to build, with the decisions it depends on. |
+| Missing tool | any | Technical gap: a tool for Adelante to build, with the decisions it depends on. First confirm no configured External Request contact covers it (`listExternalRequestContacts`). |
 | Tool failure | any | Technical gap: the failing tool and what it returned, for Adelante. First check the failure still occurs after the latest applied change; if its last occurrence predates the fix, it is not a gap. |
 | Team answers differ from policy | any | Policy question to the team. |
 | An open feedback item or earlier recommendation no longer matches what the conversations show | any | Closure: close or dismiss it, with the reason. |
