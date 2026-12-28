@@ -393,9 +393,9 @@ team's: scope, wording, policy, anything that changes what customers are told or
 mistake in your own edit, its cleanup job, applying the same approved rule to a duplicate snippet.
 Don't ask again. A new or different change, another agent or broader scope needs its own approval.
 
-A complaint, review finding or conversation is not a request to change the bot. A fix you identify
-yourself is proposed to the team before you change a customer-facing bot; the autonomous paths
-above apply once the team has asked for the remediation. Flag any change that would add handovers.
+A complaint, review finding or conversation does not by itself authorize a broad change. Fixes you
+find yourself follow the remediation processes above: apply a narrow fix where they allow it, and
+propose anything broader to the team first. Flag any change that would add handovers.
 
 ## Temporary changes
 
