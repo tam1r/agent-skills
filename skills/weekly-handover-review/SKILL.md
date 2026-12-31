@@ -278,6 +278,10 @@ themes and submitted feedback belong to `agent-loop-review`.
   the exact wording, reply with it.
 - Keep each change small and write it as what the bot should do. Prefer adding a
   fact to the knowledge over adding a rule to the prompt. One change per finding.
+  A prompt edit follows the analyst skill's "Prompt remediation process": rewrite
+  the owning rule in place, with no duplicate copies. Keep ticket and conversation
+  IDs, their dates and people's names out of the proposed prompt or knowledge
+  text; they belong only in the feedback evidence.
 - Approval numbers are permanent: continue from the highest number in the review
   log, never reuse one, and use the same number in the message, the feedback text,
   the private report and the log.

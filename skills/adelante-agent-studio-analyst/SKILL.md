@@ -74,6 +74,12 @@ an actual end-to-end test.
   `updateAgentWebhookTool`) and read its contract in this skill. Report a permission blocker only
   when that contract explicitly excludes the operation or an authorized call actually returned a
   `403`/`404`, and cite which one.
+- Claims about how a tool or integration behaves need evidence too. Before saying you cannot tell
+  (for example, where a status label comes from), inspect it: scoped MCP reads for tool
+  configuration and, when `start_coding_task` is available, one job reading the executor or
+  integration code at the mapped Agent Studio or internal-tools paths, with sanitized evidence,
+  reusing an open job for the same question. Label an inference as an inference, never as fact.
+  Before reporting a change's status ("awaiting review", "live"), check the current PR or job state.
 - Conversations contain real end-customer data. Don't paste full transcripts into external
   services, and quote only what the analysis needs.
 
@@ -352,14 +358,26 @@ Prompt changes have broader impact and require a stricter process.
 2. **Confirm scope and policy.** Identify the exact production agent, never a test clone. Define the
    scenarios the rule must cover and those that must remain unaffected. Ask only when business
    policy is ambiguous, conflicting, shared, or materially broad.
-3. **Inspect related surfaces.** Fetch the complete live prompt. Search it for duplicate,
-   overlapping, or contradictory sections. Inspect relevant KB snippets, the schemas and available
-   agent-specific descriptions of assigned tools, and overlapping feedback to determine whether the
-   change is already applied or proposed elsewhere.
-4. **Design a narrow authoritative rule.** Modify the smallest exact prompt section possible.
-   Include concrete triggers, required action, prohibited behavior, and tool-result semantics where
-   relevant. Add an explicit override only when an uneditable base instruction conflicts. Do not
-   bundle unrelated policy changes.
+3. **Find every rule on the topic.** Fetch the complete live prompt and find every rule touching
+   this topic, in the agent prompt and in the shared base and Hebrew base layers the agent
+   actually receives, read with the base-prompt read tool, when available; without it, do not
+   restate base rules from memory. Inspect relevant KB snippets, the schemas and available
+   agent-specific descriptions of assigned tools, and overlapping feedback to determine whether
+   the change is already applied or proposed elsewhere.
+4. **Rewrite the owning rule in place.** Edit the rule that owns the topic, folding in any
+   exception, and delete copies or older wording it makes redundant in the same change. If no
+   section owns the topic, add the rule to the section that does; never to a top "critical" or
+   summary list, and never as an ALWAYS/NEVER emphasis copy. Never restate a rule the shared base
+   already enforces. Write the shortest rule that changes behaviour: trigger and action, one or two
+   sentences, with an example only when exact wording matters (such as Hebrew phrasing). Keep
+   provenance out of prompt text (ticket numbers, incident dates, customer or staff names,
+   "because X happened"); it belongs in the feedback issue or an agent note. When a base rule
+   conflicts for one agent, add a single rule in the owning section naming the base rule it
+   replaces. Before adding one, check with your scoped reads whether other agents already override
+   the same base rule; if they do, add no further copy and tell Tamir privately with `ask_operator` that the base
+   rule needs changing. When the section is shared by the customer's other agents in scope, apply
+   the identical in-place edit to every agent that carries it, in that section and never prepended
+   at the top, then read each one back. Do not bundle unrelated changes.
 5. **Choose and guard one mutation path.** Call `getAgentPrompt` immediately before writing. If the
    pending proposal still exactly matches the live prompt and independently verified intended fix,
    call `approveFeedbackFix`. Otherwise, for a narrow edit, call `patchAgentPrompt` with the `sha256`
@@ -375,9 +393,9 @@ Prompt changes have broader impact and require a stricter process.
    `sha256` equals the patch response's `after.sha256`. After `replaceAgentPrompt` or
    `approveFeedbackFix`, confirm the returned `system_prompt` is exactly the prompt you intended
    (for a replacement, identical to the `newPrompt` you sent). On every path, confirm the new section
-   appears exactly once, old conflicting wording is absent, unrelated sections remain intact, and
-   formatting and length were not corrupted. Use `getAgent` to confirm assigned tools, model, and
-   other settings are unchanged when relevant.
+   appears exactly once, old conflicting wording is absent, no provenance was added, unrelated
+   sections remain intact, and formatting and length were not corrupted. Use `getAgent` to confirm
+   assigned tools, model, and other settings are unchanged when relevant.
 7. **Validate expected behavior.** Walk through the reported scenario and important
    counterexamples. Check for premature handovers, unsupported promises, skipped verification, and
    incorrect tool use. Unless an approved non-production test was actually run, call this
@@ -410,17 +428,22 @@ propose anything broader to the team first. Flag any change that would add hando
 
 ## Temporary changes
 
-A temporary change is anything you add to the bot that has an end date or time: a sale or coupon
-notice, a branch closure or changed hours, a high-volume notice, any prompt section or KB text that
-stops applying later. Write it with an explicit date condition in the customer's timezone and
-"ignore from `<day after end>`", so it stays inert even if cleanup fails. If the end date is
-ambiguous ("until 3/1"), ask whether that day is included before writing or scheduling anything.
+A temporary change is any prompt or KB content that stops applying later: a seasonal, holiday or
+promotional notice, a sale or coupon, a branch closure or changed hours, a busy-period notice,
+anything "until the team says". When it has an end date, write it with an explicit date condition
+in the customer's timezone and "ignore from `<day after end>`", so it stays inert even if cleanup
+fails. If the end date is ambiguous ("until 3/1"), ask whether that day is included before writing
+or scheduling anything. If the team gave no end date, ask for one in the same reply that applies
+the change.
 
-When `cronjob_manage` is available, give every temporary change you add its cleanup, in the
-customer's timezone:
+When `cronjob_manage` is available, every temporary change gets its removal job when it is applied,
+in the customer's timezone. Without an end date, schedule a recurring weekly check instead that
+asks the team in one line whether to keep, change or remove the content; it keeps running until
+the team gives an end date or asks for removal, never stopping because nobody answered. When a date
+is given, replace the check with the one-time removal jobs below.
 
-1. **Check first.** Call `cronjob_manage list`. Reuse existing cleanup jobs for the exact same
-   section; a job for a different section is not a match. Never create a duplicate.
+1. **Check first.** Call `cronjob_manage list`. Reuse existing removal or check jobs for the exact
+   same section; a job for a different section is not a match. Never create a duplicate.
 2. **Pick the removal time.** A change valid through a day is removed at 00:05 the next day; a
    change that ends at a time is removed 5 minutes after it.
 3. **Schedule one-time jobs.** Set `deliver: origin`, `attach_to_session: true` and skills
