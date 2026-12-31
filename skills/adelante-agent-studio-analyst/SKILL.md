@@ -359,9 +359,11 @@ Prompt changes have broader impact and require a stricter process.
    scenarios the rule must cover and those that must remain unaffected. Ask only when business
    policy is ambiguous, conflicting, shared, or materially broad.
 3. **Find every rule on the topic.** Fetch the complete live prompt and find every rule touching
-   this topic, in the agent prompt and in the shared base and Hebrew prompts. Inspect relevant KB
-   snippets, the schemas and available agent-specific descriptions of assigned tools, and
-   overlapping feedback to determine whether the change is already applied or proposed elsewhere.
+   this topic, in the agent prompt and in the shared base and Hebrew base layers the agent
+   actually receives, read with the base-prompt read tool, when available; without it, do not
+   restate base rules from memory. Inspect relevant KB snippets, the schemas and available
+   agent-specific descriptions of assigned tools, and overlapping feedback to determine whether
+   the change is already applied or proposed elsewhere.
 4. **Rewrite the owning rule in place.** Edit the rule that owns the topic, folding in any
    exception, and delete copies or older wording it makes redundant in the same change. If no
    section owns the topic, add the rule to the section that does; never to a top "critical" or
@@ -369,11 +371,13 @@ Prompt changes have broader impact and require a stricter process.
    already enforces. Write the shortest rule that changes behaviour: trigger and action, one or two
    sentences, with an example only when exact wording matters (such as Hebrew phrasing). Keep
    provenance out of prompt text (ticket numbers, incident dates, customer or staff names,
-   "because X happened"); it belongs in the feedback issue or an agent note. When a base rule conflicts for
-   one agent, add a single rule in the owning section naming the base rule it replaces. Before
-   adding one, check with your scoped reads whether other agents already override the same base
-   rule; if they do, add no further copy and tell Tamir privately with `ask_operator` that the base
-   rule needs changing. Do not bundle unrelated changes.
+   "because X happened"); it belongs in the feedback issue or an agent note. When a base rule
+   conflicts for one agent, add a single rule in the owning section naming the base rule it
+   replaces. Before adding one, check with your scoped reads whether other agents already override
+   the same base rule; if they do, add no further copy and tell Tamir privately with `ask_operator` that the base
+   rule needs changing. When the section is shared by the customer's other agents in scope, apply
+   the identical in-place edit to every agent that carries it, in that section and never prepended
+   at the top, then read each one back. Do not bundle unrelated changes.
 5. **Choose and guard one mutation path.** Call `getAgentPrompt` immediately before writing. If the
    pending proposal still exactly matches the live prompt and independently verified intended fix,
    call `approveFeedbackFix`. Otherwise, for a narrow edit, call `patchAgentPrompt` with the `sha256`
