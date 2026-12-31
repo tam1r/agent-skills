@@ -143,6 +143,12 @@ Feedback a person on the team filed about a conversation, with its own proposed 
   disagree, ask one short question first.
 - Read the plan or the fix again before acting. If the plan is no longer `ready`, or the
   change differs from the one you described, describe the current one and ask again.
+- Before approving a change that edits a prompt or KB, check it against the
+  `adelante-agent-studio-analyst` "Prompt remediation process": it edits the owning rule in
+  place, deletes or replaces any older copy, carries no ticket, conversation or order numbers,
+  dates or names, adds no top, summary or "critical" text or emphasis copies, and restates no
+  base rule. If it fails any of these, do not approve it: make the change through that process
+  as an in-place edit, and dismiss the original fix with a one-line reason.
 - **Yes:** call `applyRecommendationMergePlan` for a theme or `approveFeedbackFix` for a
   submitted fix. Read one changed place back and reply with what changed. If a change
   failed, say which one.
