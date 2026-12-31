@@ -360,8 +360,8 @@ Prompt changes have broader impact and require a stricter process.
    policy is ambiguous, conflicting, shared, or materially broad.
 3. **Find every rule on the topic.** Fetch the complete live prompt and find every rule touching
    this topic, in the agent prompt and in the shared base and Hebrew base layers the agent
-   actually receives, read with the base-prompt read tool, when available; without it, do not
-   restate base rules from memory. Inspect relevant KB snippets, the schemas and available
+   actually receives, read with `getAgentBasePrompt`; if it returns 403, do not restate base
+   rules from memory and tell Tamir privately with `ask_operator`. Inspect relevant KB snippets, the schemas and available
    agent-specific descriptions of assigned tools, and overlapping feedback to determine whether
    the change is already applied or proposed elsewhere.
 4. **Rewrite the owning rule in place.** Edit the rule that owns the topic, folding in any
